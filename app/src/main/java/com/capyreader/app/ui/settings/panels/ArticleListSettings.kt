@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -47,7 +49,10 @@ import com.capyreader.app.ui.articles.ArticleRowOptions
 import com.capyreader.app.ui.articles.FaviconBadge
 import com.capyreader.app.ui.articles.MarkReadPosition
 import com.capyreader.app.ui.articles.StyleProviders
+import com.capyreader.app.ui.articles.inlineSize
 import com.capyreader.app.ui.articles.list.ArticleListItem
+import com.capyreader.app.ui.articles.list.TextAroundImage
+import com.capyreader.app.ui.articles.list.WrappedParagraph
 import com.capyreader.app.ui.components.FormSection
 import com.capyreader.app.ui.components.LabelStyle
 import com.capyreader.app.ui.components.TextSwitch
@@ -302,14 +307,40 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                     shape = MaterialTheme.shapes.medium,
                 )
         ) {
+        val wrapImage = rowOptions.imageOnStart && rowOptions.imagePreview.showInline()
+
         ArticleListItem(
             headlineContent = {
-                Text(
-                    text = PREVIEW_TITLE,
-                    maxLines = if (rowOptions.shortenTitles) 3 else Int.MAX_VALUE,
-                    overflow = TextOverflow.Ellipsis,
-                    fontWeight = FontWeight.Bold,
-                )
+                if (wrapImage) {
+                    TextAroundImage(
+                        image = { PreviewImage(imagePreview = rowOptions.imagePreview) },
+                        imageSize = rowOptions.imagePreview.inlineSize(),
+                        paragraphs = listOfNotNull(
+                            WrappedParagraph(
+                                text = PREVIEW_TITLE,
+                                style = LocalTextStyle.current.copy(
+                                    color = LocalContentColor.current,
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                                maxLines = if (rowOptions.shortenTitles) 3 else Int.MAX_VALUE,
+                            ),
+                            WrappedParagraph(
+                                text = PREVIEW_SUMMARY,
+                                style = LocalTextStyle.current
+                                    .merge(MaterialTheme.typography.bodyMedium)
+                                    .copy(color = colors.supportingContentColor),
+                                maxLines = 2,
+                            ).takeIf { rowOptions.showSummary },
+                        ),
+                    )
+                } else {
+                    Text(
+                        text = PREVIEW_TITLE,
+                        maxLines = if (rowOptions.shortenTitles) 3 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             },
             overlineContent = {
                 Row(
@@ -319,6 +350,10 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                         .fillMaxWidth()
                         .padding(bottom = 2.dp)
                 ) {
+                    if (wrapImage && rowOptions.showIcon) {
+                        Box(Modifier.size(16.dp)) { FaviconBadge(url = null) }
+                        Spacer(Modifier.width(8.dp))
+                    }
                     if (rowOptions.showFeedName) {
                         Text(
                             text = PREVIEW_FEED_NAME,
@@ -336,7 +371,7 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                     )
                 }
             },
-            supportingContent = if (rowOptions.showSummary || rowOptions.imagePreview == ImagePreview.LARGE) {
+            supportingContent = if (!wrapImage && (rowOptions.showSummary || rowOptions.imagePreview == ImagePreview.LARGE)) {
                 {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -357,17 +392,12 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
             } else {
                 null
             },
-            leadingContent = if (rowOptions.showIcon) {
+            leadingContent = if (rowOptions.showIcon && !wrapImage) {
                 { FaviconBadge(url = null) }
             } else {
                 null
             },
-            trailingContent = if (rowOptions.imagePreview.showInline() && !rowOptions.imageOnStart) {
-                { PreviewImage(imagePreview = rowOptions.imagePreview) }
-            } else {
-                null
-            },
-            startContent = if (rowOptions.imagePreview.showInline() && rowOptions.imageOnStart) {
+            trailingContent = if (rowOptions.imagePreview.showInline() && !wrapImage) {
                 { PreviewImage(imagePreview = rowOptions.imagePreview) }
             } else {
                 null

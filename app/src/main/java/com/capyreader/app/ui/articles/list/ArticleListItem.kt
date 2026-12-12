@@ -28,8 +28,6 @@ fun ArticleListItem(
     supportingContent: @Composable() (() -> Unit)? = null,
     leadingContent: @Composable() (() -> Unit)? = null,
     trailingContent: @Composable() (() -> Unit)? = null,
-    // Shown before everything else, beside the overline too, e.g. an image preview on the left
-    startContent: @Composable() (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors()
 ) {
     Surface(
@@ -43,8 +41,7 @@ fun ArticleListItem(
             0.dp
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(VerticalSpacing),
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
@@ -54,10 +51,6 @@ fun ArticleListItem(
                     bottom = BottomPadding,
                 )
         ) {
-        startContent?.let {
-            Column(Modifier.padding(top = 2.dp)) { it() }
-        }
-        Column(modifier = Modifier.weight(1f)) {
             overlineContent?.let {
                 Row(Modifier.padding(start = overlineStartPadding)) {
                     ProvideTextStyleFromToken(
@@ -99,7 +92,6 @@ fun ArticleListItem(
                     }
                 }
             }
-        }
         }
     }
 }

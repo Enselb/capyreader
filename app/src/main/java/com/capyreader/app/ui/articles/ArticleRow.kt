@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -67,6 +68,8 @@ import com.capyreader.app.ui.articles.list.ArticleActionMenu
 import com.capyreader.app.ui.articles.list.ArticleListItem
 import com.capyreader.app.ui.LocalTimeFormats
 import com.capyreader.app.ui.articles.list.ArticleRowSwipeBox
+import com.capyreader.app.ui.articles.list.TextAroundImage
+import com.capyreader.app.ui.articles.list.WrappedParagraph
 import com.capyreader.app.ui.fixtures.ArticleSample
 import com.capyreader.app.ui.fixtures.PreviewKoinApplication
 import com.capyreader.app.ui.components.LocalSnackbarHost
@@ -135,9 +138,41 @@ fun ArticleRow(
             article = article,
             outlined = selected && isMonochrome,
         ) {
+            // Capy Reader B: the image sits on the left and the title and summary flow around it
+            val wrapImageURL = imageURL?.takeIf { options.imageOnStart && options.imagePreview.showInline() }
+
             ArticleListItem(
                 headlineContent = {
-                    if (article.title.isNotBlank()) {
+                    if (wrapImageURL != null) {
+                        val titleWeight = if (deEmphasizeFontWeight) FontWeight.Light else FontWeight.Bold
+                        val summaryStyle = LocalTextStyle.current
+                            .merge(MaterialTheme.typography.bodyMedium)
+                            .copy(color = colors.supportingContentColor)
+
+                        TextAroundImage(
+                            image = { ArticleImage(imageURL = wrapImageURL, imagePreview = options.imagePreview) },
+                            imageSize = options.imagePreview.inlineSize(),
+                            paragraphs = listOfNotNull(
+                                WrappedParagraph(
+                                    text = article.title,
+                                    style = LocalTextStyle.current.copy(
+                                        color = LocalContentColor.current,
+                                        fontWeight = titleWeight,
+                                    ),
+                                    maxLines = if (options.shortenTitles) 3 else Int.MAX_VALUE,
+                                ).takeIf { article.title.isNotBlank() },
+                                WrappedParagraph(
+                                    text = article.summary,
+                                    style = if (deEmphasizeFontWeight) {
+                                        summaryStyle.copy(fontWeight = FontWeight.Light)
+                                    } else {
+                                        summaryStyle
+                                    },
+                                    maxLines = 2,
+                                ).takeIf { article.summary.isNotBlank() && options.showSummary },
+                            ),
+                        )
+                    } else if (article.title.isNotBlank()) {
                         Text(
                             article.title,
                             maxLines = if (options.shortenTitles) 3 else Int.MAX_VALUE,
@@ -154,6 +189,13 @@ fun ArticleRow(
                             .fillMaxWidth()
                             .padding(bottom = 2.dp)
                     ) {
+                        // The favicon can't stay beside the title when the image is there
+                        if (wrapImageURL != null && options.showIcon) {
+                            Box(Modifier.size(16.dp)) {
+                                FaviconBadge(article.faviconURL)
+                            }
+                            Spacer(Modifier.width(8.dp))
+                        }
 
                         if (options.showFeedName) {
                             Text(
@@ -201,7 +243,8 @@ fun ArticleRow(
                         }
                     }
                 },
-                supportingContent = {
+                supportingContent = if (wrapImageURL != null) null else {
+                    {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -218,8 +261,9 @@ fun ArticleRow(
                             ArticleImage(imageURL = imageURL, imagePreview = options.imagePreview)
                         }
                     }
+                    }
                 },
-                leadingContent = if (options.showIcon) {
+                leadingContent = if (options.showIcon && wrapImageURL == null) {
                     {
                         FaviconBadge(article.faviconURL)
                     }
@@ -228,16 +272,6 @@ fun ArticleRow(
                 },
 
                 trailingContent = if (imageURL != null && options.imagePreview.showInline() && !options.imageOnStart) {
-                    {
-                        ArticleImage(
-                            imageURL = imageURL,
-                            imagePreview = options.imagePreview
-                        )
-                    }
-                } else {
-                    null
-                },
-                startContent = if (imageURL != null && options.imagePreview.showInline() && options.imageOnStart) {
                     {
                         ArticleImage(
                             imageURL = imageURL,
@@ -483,6 +517,9 @@ private val SELECTED_OUTLINE_CORNER = 12.dp
 
 private val SMALL_IMAGE_SIZE = 56.dp
 private val MEDIUM_IMAGE_SIZE = 84.dp
+
+// Side of the square image shown beside the title
+fun ImagePreview.inlineSize(): Dp = if (this == ImagePreview.MEDIUM) MEDIUM_IMAGE_SIZE else SMALL_IMAGE_SIZE
 
 @Preview(
     uiMode = Configuration.UI_MODE_NIGHT_YES
