@@ -188,6 +188,10 @@ class AppPreferences(context: Context) {
         val imagePreview: Preference<ImagePreview>
             get() = preferenceStore.getEnum("article_display_image_preview", ImagePreview.default)
 
+        // Capy Reader B: show the small and medium image previews before the title
+        val imageOnStart: Preference<Boolean>
+            get() = preferenceStore.getBoolean("article_display_image_on_start", false)
+
         val shortenTitles: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_display_shorten_titles", true)
 

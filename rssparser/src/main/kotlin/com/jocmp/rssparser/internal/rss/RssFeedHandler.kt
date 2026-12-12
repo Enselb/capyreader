@@ -193,11 +193,11 @@ internal class RssFeedHandler(val document: Document) : FeedHandler {
                 RssKeyword.Item.Comments.value -> channelFactory.articleBuilder.commentUrl(node.text())
                 RssKeyword.Link.value -> channelFactory.articleBuilder.link(node.text())
                 RssKeyword.Description.value -> {
-                    val wholeText = node.wholeText()
+                    val markup = ChannelFactory.markupOf(node)
 
-                    channelFactory.setImageFromContent(node)
+                    channelFactory.setImageFromMarkup(markup)
 
-                    channelFactory.articleBuilder.description(wholeText.trim())
+                    channelFactory.articleBuilder.description(markup.trim())
                 }
 
                 RssKeyword.Title.value -> channelFactory.articleBuilder.title(

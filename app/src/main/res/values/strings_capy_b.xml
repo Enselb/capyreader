@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Capy Reader B (fork) strings, kept apart from strings.xml so upstream syncs don't conflict -->
+<resources>
+    <!-- %1$s is a provider name, e.g. Instagram or TikTok -->
+    <string name="reader_show_embed">Show %1$s content</string>
+    <string name="settings_article_list_image_on_start">Show image preview on the left</string>
+    <string name="settings_section_backup">Settings backup</string>
+    <string name="settings_backup_supporting">Save your preferences to a file to restore them after a new install. Accounts and feeds are not included: use OPML export for feeds.</string>
+    <string name="settings_backup_export_title">Back up settings</string>
+    <string name="settings_backup_import_title">Restore settings</string>
+    <string name="settings_backup_export_success">Settings saved</string>
+    <string name="settings_backup_import_success">Settings restored</string>
+    <string name="settings_backup_error">Couldn\'t read or write the settings file</string>
+</resources>

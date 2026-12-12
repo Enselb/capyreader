@@ -68,11 +68,23 @@ fun ArticleListPreviewRow(viewModel: DisplaySettingsViewModel = koinViewModel())
             showSummary = viewModel.showSummary,
             showFeedName = viewModel.showFeedName,
             imagePreview = viewModel.imagePreview,
+            imageOnStart = viewModel.imageOnStart,
             fontScale = viewModel.fontScale,
             shortenTitles = viewModel.shortenTitles,
             dim = false,
         )
     )
+}
+
+@Composable
+fun ImageOnStartRow(viewModel: DisplaySettingsViewModel = koinViewModel()) {
+    RowItem {
+        TextSwitch(
+            onCheckedChange = viewModel::updateImageOnStart,
+            checked = viewModel.imageOnStart,
+            title = stringResource(R.string.settings_article_list_image_on_start)
+        )
+    }
 }
 
 @Composable
@@ -350,7 +362,12 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
             } else {
                 null
             },
-            trailingContent = if (rowOptions.imagePreview.showInline()) {
+            trailingContent = if (rowOptions.imagePreview.showInline() && !rowOptions.imageOnStart) {
+                { PreviewImage(imagePreview = rowOptions.imagePreview) }
+            } else {
+                null
+            },
+            startContent = if (rowOptions.imagePreview.showInline() && rowOptions.imageOnStart) {
                 { PreviewImage(imagePreview = rowOptions.imagePreview) }
             } else {
                 null

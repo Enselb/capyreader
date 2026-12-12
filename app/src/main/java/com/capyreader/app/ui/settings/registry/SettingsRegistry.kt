@@ -76,6 +76,7 @@ object SettingsRegistry {
                         Setting.SHOW_SUMMARY,
                         Setting.SHORTEN_TITLES,
                         Setting.IMAGE_PREVIEW,
+                        Setting.IMAGE_ON_START,
                         Setting.UNREAD_BADGES,
                     ),
                 ),
@@ -163,6 +164,10 @@ object SettingsRegistry {
                     settings = listOf(Setting.CRASH_REPORTING, Setting.CRASH_LOGS),
                 ),
                 SettingsSection(
+                    title = R.string.settings_section_backup,
+                    settings = listOf(Setting.SETTINGS_BACKUP_EXPORT, Setting.SETTINGS_BACKUP_IMPORT),
+                ),
+                SettingsSection(
                     title = null,
                     settings = listOf(Setting.TEST_NOTIFICATION),
                 ),
@@ -207,6 +212,7 @@ object SettingsRegistry {
             Setting.SHOW_SUMMARY -> R.string.settings_article_list_summary
             Setting.SHORTEN_TITLES -> R.string.settings_article_list_shorten_titles
             Setting.IMAGE_PREVIEW -> R.string.image_preview_label
+            Setting.IMAGE_ON_START -> R.string.settings_article_list_image_on_start
             Setting.LIST_SWIPE_START -> R.string.settings_gestures_list_row_swipe_start
             Setting.LIST_SWIPE_END -> R.string.settings_gestures_list_row_swipe_end
             Setting.LIST_SWIPE_UP -> R.string.settings_gestures_list_swipe_up
@@ -239,6 +245,8 @@ object SettingsRegistry {
             Setting.CLEAR_ARTICLES -> R.string.settings_clear_all_articles_button
             Setting.CRASH_REPORTING -> R.string.crash_reporting_checkbox_title
             Setting.CRASH_LOGS -> R.string.crash_log_export_item_title
+            Setting.SETTINGS_BACKUP_EXPORT -> R.string.settings_backup_export_title
+            Setting.SETTINGS_BACKUP_IMPORT -> R.string.settings_backup_import_title
             Setting.TEST_NOTIFICATION -> null
         }
     }
@@ -284,6 +292,8 @@ object SettingsRegistry {
                 R.string.badge_style_hide,
             )
             Setting.CRASH_LOGS -> listOf(R.string.crash_log_export_item_subtitle)
+            Setting.SETTINGS_BACKUP_EXPORT,
+            Setting.SETTINGS_BACKUP_IMPORT -> listOf(R.string.settings_backup_supporting)
             else -> emptyList()
         }
     }

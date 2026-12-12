@@ -9,6 +9,8 @@ import com.jocmp.rssparser.model.RssImage
 import com.jocmp.rssparser.model.RssItem
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
+import org.jsoup.nodes.TextNode
 import java.net.URI
 
 
@@ -53,7 +55,11 @@ internal class ChannelFactory {
      * @return The url, if there is one
      */
     fun setImageFromContent(content: Element) {
-        val image = Jsoup.parse(content.wholeText()).selectFirst("img") ?: return
+        setImageFromMarkup(content.wholeText())
+    }
+
+    fun setImageFromMarkup(markup: String) {
+        val image = Jsoup.parse(markup).selectFirst("img") ?: return
         val imageSource = image.attr("src")
 
         if (ImagePolicy.isValidArticleImage(imageSource)) {
@@ -93,6 +99,25 @@ internal class ChannelFactory {
     }
 
     companion object {
+        /**
+         * The markup of an element whose HTML was left unescaped, e.g.
+         * `<description>Text&lt;br&gt;<img src="a.jpg" /></description>`. The XML parser
+         * turns those tags into child elements, which [Element.wholeText] drops.
+         */
+        internal fun markupOf(node: Element): String {
+            if (node.children().isEmpty()) {
+                return node.wholeText()
+            }
+
+            return node.childNodes().joinToString(separator = "") { child ->
+                when (child) {
+                    is TextNode -> child.wholeText
+                    is Element -> child.outerHtml()
+                    else -> ""
+                }
+            }
+        }
+
         internal fun resolveImageUrl(imageUrl: String?, baseUrl: String?): String? {
             if (imageUrl == null || baseUrl == null) return imageUrl
 

@@ -87,6 +87,7 @@ data class ArticleRowOptions(
     val showSummary: Boolean = true,
     val showFeedName: Boolean = true,
     val imagePreview: ImagePreview = ImagePreview.default,
+    val imageOnStart: Boolean = false,
     val fontScale: ArticleListFontScale = ArticleListFontScale.MEDIUM,
     val shortenTitles: Boolean = true,
     val accentColors: Boolean = false,
@@ -226,7 +227,17 @@ fun ArticleRow(
                     null
                 },
 
-                trailingContent = if (imageURL != null && options.imagePreview.showInline()) {
+                trailingContent = if (imageURL != null && options.imagePreview.showInline() && !options.imageOnStart) {
+                    {
+                        ArticleImage(
+                            imageURL = imageURL,
+                            imagePreview = options.imagePreview
+                        )
+                    }
+                } else {
+                    null
+                },
+                startContent = if (imageURL != null && options.imagePreview.showInline() && options.imageOnStart) {
                     {
                         ArticleImage(
                             imageURL = imageURL,

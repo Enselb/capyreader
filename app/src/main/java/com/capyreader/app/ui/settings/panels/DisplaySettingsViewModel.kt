@@ -34,6 +34,9 @@ class DisplaySettingsViewModel(
 
     private val _showSummary = mutableStateOf(appPreferences.articleListOptions.showSummary.get())
 
+    var imageOnStart by mutableStateOf(appPreferences.articleListOptions.imageOnStart.get())
+        private set
+
     private val _showFeedName = mutableStateOf(appPreferences.articleListOptions.showFeedName.get())
 
     private val _showFeedIcons =
@@ -102,6 +105,12 @@ class DisplaySettingsViewModel(
         appPreferences.articleListOptions.imagePreview.set(imagePreview)
 
         _imagePreview.value = imagePreview
+    }
+
+    fun updateImageOnStart(onStart: Boolean) {
+        appPreferences.articleListOptions.imageOnStart.set(onStart)
+
+        imageOnStart = onStart
     }
 
     fun updateSummary(show: Boolean) {

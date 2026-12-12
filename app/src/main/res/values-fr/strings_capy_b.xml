@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_show_embed">Afficher le contenu %1$s</string>
+    <string name="settings_article_list_image_on_start">Afficher l\'aperçu de l\'image à gauche</string>
+    <string name="settings_section_backup">Sauvegarde des paramètres</string>
+    <string name="settings_backup_supporting">Enregistrez vos préférences dans un fichier pour les restaurer après une nouvelle installation. Les comptes et les flux ne sont pas inclus : utilisez l\'export OPML pour les flux.</string>
+    <string name="settings_backup_export_title">Sauvegarder les paramètres</string>
+    <string name="settings_backup_import_title">Restaurer les paramètres</string>
+    <string name="settings_backup_export_success">Paramètres sauvegardés</string>
+    <string name="settings_backup_import_success">Paramètres restaurés</string>
+    <string name="settings_backup_error">Impossible de lire ou d\'écrire le fichier de paramètres</string>
+</resources>

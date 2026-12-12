@@ -16,7 +16,8 @@ val WwwFuturaSciencesComExtractor =
         leadImageUrl { attr("meta[name=\"og:image\"]", "value") }
 
         content {
-            selectors("#article-anchor-article-main-content", ".article-text")
+            // ".single-content" is the current layout; the others match older pages.
+            selectors("#article-anchor-article-main-content", ".article-text", ".single-content")
 
             transform("h2") { node, _ ->
                 node.attr("class", "mercury-parser-keep")
@@ -35,6 +36,15 @@ val WwwFuturaSciencesComExtractor =
                 TransformResult.NoChange
             }
 
-            clean(".cWHWfD", "span[class*=\"wrappers__Span\"]")
+            clean(
+                ".cWHWfD",
+                "span[class*=\"wrappers__Span\"]",
+                // Insets that tease another article: a truncated summary and a
+                // "Lire la suite" link, or the "Cela vous intéressera aussi" video.
+                ".article-seemore",
+                ".article-video",
+                ".single-content > p.h4",
+                ".smalk-ads",
+            )
         }
     }

@@ -185,6 +185,7 @@ fun rememberArticleOptions(appPreferences: AppPreferences = koinInject()): Artic
     val showIcon by options.showFeedIcons.asState()
     val showFeedName by options.showFeedName.asState()
     val imagePreview by options.imagePreview.asState()
+    val imageOnStart by options.imageOnStart.asState()
     val fontScale by options.fontScale.asState()
     val shortenTitles by options.shortenTitles.asState()
     val accentColors by appPreferences.accentColors.asState()
@@ -194,6 +195,7 @@ fun rememberArticleOptions(appPreferences: AppPreferences = koinInject()): Artic
         showIcon = showIcon,
         showFeedName = showFeedName,
         imagePreview = imagePreview,
+        imageOnStart = imageOnStart,
         fontScale = fontScale,
         shortenTitles = shortenTitles,
         accentColors = accentColors,

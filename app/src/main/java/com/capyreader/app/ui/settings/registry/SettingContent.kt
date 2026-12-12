@@ -16,6 +16,7 @@ import com.capyreader.app.ui.settings.panels.CrashReportingRow
 import com.capyreader.app.ui.settings.panels.EInkScrollbarRow
 import com.capyreader.app.ui.settings.panels.FiltersRow
 import com.capyreader.app.ui.settings.panels.HorizontalPaginationRow
+import com.capyreader.app.ui.settings.panels.ImageOnStartRow
 import com.capyreader.app.ui.settings.panels.ImagePreviewRow
 import com.capyreader.app.ui.settings.panels.InAppBrowserRow
 import com.capyreader.app.ui.settings.panels.KeepScreenOnRow
@@ -39,6 +40,8 @@ import com.capyreader.app.ui.settings.panels.ReduceMotionRow
 import com.capyreader.app.ui.settings.panels.RefreshIntervalRow
 import com.capyreader.app.ui.settings.panels.RefreshOnWiFiOnlyRow
 import com.capyreader.app.ui.settings.panels.RemoveAccountRow
+import com.capyreader.app.ui.settings.panels.SettingsBackupExportRow
+import com.capyreader.app.ui.settings.panels.SettingsBackupImportRow
 import com.capyreader.app.ui.settings.panels.ShortenTitlesRow
 import com.capyreader.app.ui.settings.panels.ShowFeedIconsRow
 import com.capyreader.app.ui.settings.panels.ShowFeedNameRow
@@ -75,6 +78,7 @@ fun SettingContent(
         Setting.SHOW_SUMMARY -> ShowSummaryRow()
         Setting.SHORTEN_TITLES -> ShortenTitlesRow()
         Setting.IMAGE_PREVIEW -> ImagePreviewRow()
+        Setting.IMAGE_ON_START -> ImageOnStartRow()
         Setting.LIST_SWIPE_START -> ListSwipeStartRow()
         Setting.LIST_SWIPE_END -> ListSwipeEndRow()
         Setting.LIST_SWIPE_UP -> ListSwipeUpRow()
@@ -107,6 +111,8 @@ fun SettingContent(
         Setting.CLEAR_ARTICLES -> ClearArticlesRow()
         Setting.CRASH_REPORTING -> CrashReportingRow()
         Setting.CRASH_LOGS -> CrashLogsRow()
+        Setting.SETTINGS_BACKUP_EXPORT -> SettingsBackupExportRow()
+        Setting.SETTINGS_BACKUP_IMPORT -> SettingsBackupImportRow()
         Setting.TEST_NOTIFICATION -> TestNotificationSettingRow()
     }
 }
