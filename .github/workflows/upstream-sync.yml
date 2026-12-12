@@ -1,0 +1,79 @@
+name: Weekly upstream sync
+
+# Reads jocmp/capyreader (never writes to it), mirrors its main into this
+# fork's main, merges it into the feature branch and rebuilds the APK.
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays, 05:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  UPSTREAM: https://github.com/jocmp/capyreader.git
+  BRANCH: embeds-and-consent-gated-videos
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      # Optional token with Contents + Workflows write on this fork. Without it,
+      # GitHub refuses to push upstream commits that change .github/workflows.
+      HAS_SYNC_TOKEN: ${{ secrets.SYNC_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Configure Git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        run: git fetch --no-tags "$UPSTREAM" main:refs/remotes/upstream/main
+
+      - name: Mirror upstream main into fork main
+        run: |
+          if ! git push origin refs/remotes/upstream/main:refs/heads/main; then
+            echo "::error::Could not update main. If upstream changed workflow files, add a SYNC_TOKEN secret (see the top of this job) or press Sync fork on GitHub."
+            exit 1
+          fi
+
+      - name: Merge upstream into the branch
+        id: merge
+        run: |
+          before=$(git rev-parse HEAD)
+          if ! git merge --no-edit refs/remotes/upstream/main; then
+            git merge --abort
+            echo "::error::Upstream changes conflict with $BRANCH. Merge jocmp/capyreader main into it by hand."
+            exit 1
+          fi
+
+          if [ "$(git rev-parse HEAD)" = "$before" ]; then
+            echo "Already up to date."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! git push origin "HEAD:$BRANCH"; then
+            echo "::error::Could not push $BRANCH. If upstream changed workflow files, add a SYNC_TOKEN secret."
+            exit 1
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # A push made with the default token doesn't start other workflows,
+      # so start the build explicitly. A SYNC_TOKEN push starts it on its own.
+      - name: Build the updated branch
+        if: steps.merge.outputs.changed == 'true' && env.HAS_SYNC_TOKEN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fork-build.yml --ref "$BRANCH" --repo "$GITHUB_REPOSITORY"
