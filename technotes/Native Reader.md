@@ -37,6 +37,18 @@ Fullscreen goes through `WebChromeClient.onShowCustomView` into a `Dialog`. Embe
 
 - <https://developers.google.com/youtube/terms/required-minimum-functionality>
 
+## Other embeds
+
+Dailymotion, Vimeo, TikTok, X, Instagram and Bluesky become `LinearEmbed` (`mallet/Embeds.kt`), from an iframe `src` or from the provider's blockquote (`twitter-tweet`, `instagram-media`, `tiktok-embed`, `bluesky-embed`). They load on tap, like YouTube, because loading one sets the provider's cookies.
+
+- **Players** (`EmbedProvider.aspectRatio` set) load in an iframe with the same `REFERRER_URL` base and `100vw` sizing as YouTube.
+- **Posts** (no aspect ratio) load the provider's embed page as the top-level document so a script can measure it and report the height through a `JavascriptInterface`. A cross-origin iframe can't be measured, and `scrollHeight` never drops below the WebView's own height, so the script measures the body's children instead.
+- Mercury keeps these iframes and blockquotes (`KEEP_SELECTORS`) and the attributes that identify a post (`cite`, `data-video-id`, `data-instgrm-permalink`, `data-bluesky-uri`).
+
+### Consent-gated embeds
+
+Some publishers (huffingtonpost.fr) ship embeds base64-encoded in `data-gdpr-encoded-content`, next to a `.fallback-consent` notice hidden with an inline `display: none`. `cleanAttributes` drops both the data attribute and the style, which left only the notice ("La lecture de ce contenu est susceptible…") in full content. `decodeConsentEmbeds` restores the embed before cleaning, and mallet does the same for feed content.
+
 ## Math
 
 Feeds carry server-rendered math. KaTeX emits three copies of each formula (MathML, the TeX in `<annotation encoding="application/x-tex">`, and a visual `katex-html` copy), and flattening all three garbled the text.
@@ -70,5 +82,5 @@ Known gaps:
 
 ## Gaps
 
-- Non-YouTube iframe embeds (Instagram, Bluesky, Vimeo, Spotify) are dropped at parse time, not just unrendered — `parseIframeVideo` only emits for YouTube. The blockquote form of an Instagram embed survives as quoted fallback text. These all worked under the WebView.
+- Embeds from providers not listed under "Other embeds" (Spotify, Facebook, Threads…) are still dropped at parse time; their blockquote form survives as quoted fallback text.
 - Heading and code-block line heights, above.

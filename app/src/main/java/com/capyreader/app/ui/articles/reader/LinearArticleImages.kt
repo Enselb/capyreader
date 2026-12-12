@@ -5,6 +5,7 @@ import com.jocmp.mallet.LinearArticle
 import com.jocmp.mallet.LinearAudio
 import com.jocmp.mallet.LinearBlockQuote
 import com.jocmp.mallet.LinearElement
+import com.jocmp.mallet.LinearEmbed
 import com.jocmp.mallet.LinearImage
 import com.jocmp.mallet.LinearImageSource
 import com.jocmp.mallet.LinearListItem
@@ -49,6 +50,6 @@ private fun LinearElement.images(): List<LinearImage> {
         is LinearBlockQuote -> content.flatMap { it.images() }
         is LinearListItem -> content.flatMap { it.images() }
         is LinearTable -> cells.values.flatMap { cell -> cell.content.flatMap { it.images() } }
-        is LinearText, is LinearAudio, is LinearVideo, is LinearMath -> emptyList()
+        is LinearText, is LinearAudio, is LinearVideo, is LinearEmbed, is LinearMath -> emptyList()
     }
 }

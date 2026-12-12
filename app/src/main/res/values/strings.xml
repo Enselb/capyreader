@@ -387,6 +387,8 @@
     <string name="reader_video_enter_fullscreen">Enter fullscreen</string>
     <string name="reader_video_exit_fullscreen">Exit fullscreen</string>
     <string name="reader_play_audio">Play audio</string>
+    <!-- %1$s is a provider name, e.g. Instagram or TikTok -->
+    <string name="reader_show_embed">Show %1$s content</string>
     <string name="reader_article_truncated">This article is too long to show in full.</string>
     <string name="reader_open_in_browser">Open in browser</string>
     <string name="mark_read_position_toolbar">Toolbar</string>

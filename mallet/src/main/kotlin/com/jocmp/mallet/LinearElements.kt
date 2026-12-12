@@ -41,6 +41,7 @@ fun LinearElement.ids(): Set<String> =
     when (this) {
         is LinearAudio -> ids
         is LinearBlockQuote -> ids
+        is LinearEmbed -> ids
         is LinearImage -> ids
         is LinearListItem -> ids
         is LinearMath -> ids
@@ -52,6 +53,7 @@ fun LinearElement.ids(): Set<String> =
 private fun LinearElement.collectImageUrls(target: MutableSet<String>) {
     when (this) {
         is LinearAudio,
+        is LinearEmbed,
         is LinearMath,
         is LinearText,
         is LinearVideo,
@@ -441,6 +443,30 @@ data class LinearVideoSource(
         }
     }
 }
+
+enum class EmbedProvider(
+    /** Width over height for players with a fixed frame, null for posts sized to their content. */
+    val aspectRatio: Float?,
+) {
+    DAILYMOTION(aspectRatio = 16f / 9f),
+    VIMEO(aspectRatio = 16f / 9f),
+    TIKTOK(aspectRatio = 9f / 16f),
+    TWITTER(aspectRatio = null),
+    INSTAGRAM(aspectRatio = null),
+    BLUESKY(aspectRatio = null),
+}
+
+/**
+ * A third-party embed other than YouTube, shown in a WebView: a video player
+ * or a social post.
+ */
+data class LinearEmbed(
+    val ids: Set<String>,
+    val provider: EmbedProvider,
+    val embedUrl: String,
+    // Opened outside the reader, e.g. from the post's own links
+    val link: String,
+) : LinearElement
 
 /**
  * Represents an audio element

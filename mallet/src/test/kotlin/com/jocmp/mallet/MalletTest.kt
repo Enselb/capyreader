@@ -810,8 +810,8 @@ class MalletTest {
     }
 
     @Test
-    fun `iframe with non-youtube source is skipped`() {
-        val html = "<html><body><iframe src=\"https://player.vimeo.com/video/12345\"></iframe></body></html>"
+    fun `iframe with unknown source is skipped`() {
+        val html = "<html><body><iframe src=\"https://player.example.org/video/12345\"></iframe></body></html>"
 
         val result = Mallet.flatten(html, baseUrl).getOrThrow().elements
 

@@ -123,6 +123,24 @@ private class Flattening {
                         continue
                     }
 
+                    if (element.hasClass("fallback-consent")) {
+                        // Cookie consent notice standing in for an embed, see consentEncodedHtml
+                        node = node.nextSibling()
+                        continue
+                    }
+
+                    if (element.hasConsentEncodedHtml()) {
+                        element.consentEncodedHtml()?.let { html ->
+                            linearizeChildren(
+                                nodes = Jsoup.parseBodyFragment(html, baseUrl).body().childNodes(),
+                                blockStyle = blockStyle,
+                                baseUrl = baseUrl,
+                            )
+                        }
+                        node = node.nextSibling()
+                        continue
+                    }
+
                     when (element.tagName()) {
                         "p" -> {
                             // Readability4j inserts p-tags in divs for algorithmic purposes.
@@ -382,6 +400,13 @@ private class Flattening {
                         "blockquote" -> {
                             finalizeAndAddCurrentElement(blockStyle)
 
+                            val embed = if (isEmbedBlockquote(element)) getBlockquoteEmbed(element) else null
+                            if (embed != null) {
+                                addLimited(embed)
+                                node = node.nextSibling()
+                                continue
+                            }
+
                             val cite = element.attr("cite").ifBlank { null }
                             // This is not correct. If the blockquote contains elements which will split
                             // the blockquote, then ids will be duplicated. This won't crash or anything
@@ -458,10 +483,14 @@ private class Flattening {
 
                             // Some sites put youtube iframes inside figures
                             val iframes = element.getElementsByTag("iframe")
+                            val embedBlockquote =
+                                element.getElementsByTag("blockquote").firstOrNull { isEmbedBlockquote(it) }
                             if (iframes.isNotEmpty() && iframes.first() != null) {
                                 iframes.first()?.let {
                                     parseIframeVideo(it)
                                 }
+                            } else if (embedBlockquote != null) {
+                                getBlockquoteEmbed(embedBlockquote)?.let { addLimited(it) }
                             } else {
                                 val ids = element.allIds()
                                 // Wordpress likes nested figures to get images side by side
@@ -748,24 +777,30 @@ private class Flattening {
     private fun ListBuilderScope<LinearElement>.parseIframeVideo(element: Element) {
         val width = element.attr("width").toIntOrNull()
         val height = element.attr("height").toIntOrNull()
-        getVideo(element.attr("abs:src").ifBlank { null })?.let { video ->
-            addLimited(
-                LinearVideo(
-                    ids = element.allIds(),
-                    sources =
-                        listOf(
-                            LinearVideoSource(
-                                uri = video.src,
-                                link = video.link,
-                                imageThumbnail = video.imageUrl,
-                                widthPx = width?.takeIf { it > 0 } ?: video.width.takeIf { it > 0 },
-                                heightPx = height?.takeIf { it > 0 } ?: video.height.takeIf { it > 0 },
-                                mimeType = null,
-                            ),
-                        ),
-                ),
-            )
+        val src = element.attr("abs:src").ifBlank { null }
+
+        val video = getVideo(src)
+        if (video == null) {
+            getEmbed(src, ids = element.allIds())?.let { addLimited(it) }
+            return
         }
+
+        addLimited(
+            LinearVideo(
+                ids = element.allIds(),
+                sources =
+                    listOf(
+                        LinearVideoSource(
+                            uri = video.src,
+                            link = video.link,
+                            imageThumbnail = video.imageUrl,
+                            widthPx = width?.takeIf { it > 0 } ?: video.width.takeIf { it > 0 },
+                            heightPx = height?.takeIf { it > 0 } ?: video.height.takeIf { it > 0 },
+                            mimeType = null,
+                        ),
+                    ),
+            ),
+        )
     }
 
     private fun append(c: String) {

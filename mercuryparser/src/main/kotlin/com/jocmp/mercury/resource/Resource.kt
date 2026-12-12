@@ -3,6 +3,7 @@ package com.jocmp.mercury.resource
 import com.jocmp.mercury.dsl.Doc
 import com.jocmp.mercury.resource.utils.dom.clean
 import com.jocmp.mercury.resource.utils.dom.convertLazyLoadedImages
+import com.jocmp.mercury.resource.utils.dom.decodeConsentEmbeds
 import com.jocmp.mercury.resource.utils.dom.normalizeMetaTags
 import com.jocmp.mercury.resource.utils.fetchResource
 import com.jocmp.mercury.utils.text.getEncoding
@@ -64,6 +65,7 @@ object Resource {
 
         doc = normalizeMetaTags(doc)
         doc = convertLazyLoadedImages(doc)
+        doc = decodeConsentEmbeds(doc)
         doc = clean(doc)
         return doc
     }

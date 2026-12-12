@@ -76,6 +76,7 @@ import com.capyreader.app.ui.components.ShareLink
 import com.jocmp.mallet.LinearAudio
 import com.jocmp.mallet.LinearBlockQuote
 import com.jocmp.mallet.LinearElement
+import com.jocmp.mallet.LinearEmbed
 import com.jocmp.mallet.LinearImage
 import com.jocmp.mallet.LinearListItem
 import com.jocmp.mallet.LinearMath
@@ -97,6 +98,9 @@ import org.koin.compose.koinInject
 private const val MAX_IMAGE_WIDTH_PX = 2000
 private const val PLACEHOLDER_ASPECT_RATIO = 3f / 2f
 private val DEFAULT_VIDEO_ASPECT_RATIO = 16f / 9f
+
+private const val DEFAULT_EMBED_POST_HEIGHT = 480f
+private val PORTRAIT_EMBED_MAX_WIDTH = 360.dp
 
 private val VIDEO_MEASURE_TIMEOUT = 3.seconds
 private val CORNER_SHAPE = RoundedCornerShape(3.dp)
@@ -165,6 +169,14 @@ fun ArticleElement(
         is LinearVideo -> DisableSelection {
             VideoElement(
                 video = element,
+                actions = actions,
+                modifier = modifier,
+            )
+        }
+
+        is LinearEmbed -> DisableSelection {
+            EmbedElement(
+                embed = element,
                 actions = actions,
                 modifier = modifier,
             )
@@ -677,6 +689,84 @@ fun VideoElement(
                 modifier = Modifier.size(48.dp),
             )
         }
+    }
+}
+
+/**
+ * Third-party embeds load on tap, like YouTube: loading one sets the provider's cookies.
+ */
+@Composable
+fun EmbedElement(
+    embed: LinearEmbed,
+    actions: ReaderActions,
+    modifier: Modifier = Modifier,
+) {
+    var isLoaded by rememberSaveable(embed.embedUrl) { mutableStateOf(false) }
+    var contentHeight by rememberSaveable(embed.embedUrl) { mutableStateOf<Float?>(null) }
+    val aspectRatio = embed.provider.aspectRatio
+
+    if (!isLoaded) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = MaterialTheme.shapes.medium,
+            modifier = modifier
+                .fillMaxWidth()
+                .clickable { isLoaded = true },
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(16.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.PlayArrow,
+                    contentDescription = null,
+                    tint = LocalContentColor.current,
+                )
+                Text(text = stringResource(R.string.reader_show_embed, embed.provider.displayName))
+            }
+        }
+        return
+    }
+
+    val onOpenLink = { url: String -> actions.onLinkClick(url, null) }
+
+    when {
+        aspectRatio == null -> EmbedPlayer(
+            embed = embed,
+            onOpenLink = onOpenLink,
+            onContentHeight = { contentHeight = it },
+            modifier = modifier
+                .fillMaxWidth()
+                .height((contentHeight ?: DEFAULT_EMBED_POST_HEIGHT).dp)
+                .clip(CORNER_SHAPE),
+        )
+
+        aspectRatio < 1f -> Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier.fillMaxWidth(),
+        ) {
+            EmbedPlayer(
+                embed = embed,
+                onOpenLink = onOpenLink,
+                onContentHeight = {},
+                modifier = Modifier
+                    .widthIn(max = PORTRAIT_EMBED_MAX_WIDTH)
+                    .fillMaxWidth()
+                    .aspectRatio(aspectRatio)
+                    .clip(CORNER_SHAPE),
+            )
+        }
+
+        else -> EmbedPlayer(
+            embed = embed,
+            onOpenLink = onOpenLink,
+            onContentHeight = {},
+            modifier = modifier
+                .fillMaxWidth()
+                .aspectRatio(aspectRatio)
+                .clip(CORNER_SHAPE),
+        )
     }
 }
 

@@ -27,14 +27,14 @@ import com.jocmp.capy.logging.CapyLog
 import com.jocmp.mallet.LinearVideoSource
 import java.net.URISyntaxException
 
-private const val REFERRER_URL = "https://capyreader.com"
+internal const val REFERRER_URL = "https://capyreader.com"
 
 private val YOUTUBE_WATCH = Regex("//www\\.youtube\\.com/watch\\?v=([A-Za-z0-9_-]+)$")
 
 val LinearVideoSource.youtubeVideoID: String?
     get() = YOUTUBE_WATCH.find(link)?.groupValues?.get(1)
 
-private class FullscreenVideo(
+internal class FullscreenVideo(
     val view: View,
     val callback: WebChromeClient.CustomViewCallback,
 )
@@ -116,7 +116,7 @@ fun YoutubePlayer(
 }
 
 @Composable
-private fun FullscreenCustomView(
+internal fun FullscreenCustomView(
     video: FullscreenVideo,
     onDismissRequest: () -> Unit,
 ) {
@@ -176,7 +176,7 @@ private val Uri.isEmbed: Boolean
                 path?.startsWith("/embed/") == true
     }
 
-private fun openExternally(context: Context, url: Uri, onOpenLink: (url: String) -> Unit) {
+internal fun openExternally(context: Context, url: Uri, onOpenLink: (url: String) -> Unit) {
     if (url.scheme == "https" || url.scheme == "http") {
         onOpenLink(url.toString())
         return

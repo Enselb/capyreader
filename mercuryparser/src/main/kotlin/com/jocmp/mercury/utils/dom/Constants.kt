@@ -15,6 +15,16 @@ val KEEP_SELECTORS: List<String> =
         "iframe[src^=\"https://player.vimeo\"]",
         "iframe[src^=\"http://player.vimeo\"]",
         "iframe[src^=\"https://www.redditmedia.com\"]",
+        "iframe[src*=\"dailymotion.com/\"]",
+        "iframe[src*=\"//dai.ly/\"]",
+        "iframe[src*=\"tiktok.com/\"]",
+        "iframe[src*=\"instagram.com/\"]",
+        "iframe[src*=\"platform.twitter.com/\"]",
+        "iframe[src*=\"embed.bsky.app/\"]",
+        "blockquote.twitter-tweet",
+        "blockquote.instagram-media",
+        "blockquote.tiktok-embed",
+        "blockquote.bluesky-embed",
     )
 
 // A list of tags to strip from the output if we encounter them.
@@ -49,6 +59,11 @@ val WHITELIST_ATTRS: List<String> =
         "xlink:href",
         "width",
         "height",
+        // Social embeds identify their post with these; mallet reads them.
+        "cite",
+        "data-video-id",
+        "data-instgrm-permalink",
+        "data-bluesky-uri",
     )
 
 val WHITELIST_ATTRS_RE: Regex = Regex("^(${WHITELIST_ATTRS.joinToString("|")})$", RegexOption.IGNORE_CASE)
