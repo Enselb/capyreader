@@ -25,6 +25,8 @@ data class WrappedParagraph(
     val text: String,
     val style: TextStyle,
     val maxLines: Int = Int.MAX_VALUE,
+    // May use more than [maxLines] lines when they all fit beside the image
+    val fillBeside: Boolean = false,
 )
 
 /**
@@ -124,35 +126,47 @@ internal fun splitAroundImage(
         val layout = measurer.measure(
             text = paragraph.text,
             style = paragraph.style,
-            maxLines = paragraph.maxLines,
-            overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = besideWidth),
         )
-        val fit = linesThatFit(layout, available)
+        // A line goes beside the image when it starts there, even if it ends a little
+        // below it: the text under the image then follows at the same line spacing.
+        val startingBeside = linesStartingWithin(layout, available)
+        val maxLines = if (paragraph.fillBeside) {
+            maxOf(paragraph.maxLines, startingBeside)
+        } else {
+            paragraph.maxLines
+        }
+        val besideLines = minOf(startingBeside, maxLines)
 
         when {
-            fit == layout.lineCount -> {
-                beside.add(paragraph)
-                remaining = available - layout.size.height
+            besideLines == 0 -> below.add(paragraph)
+
+            besideLines == layout.lineCount || besideLines == maxLines -> {
+                beside.add(paragraph.copy(maxLines = besideLines))
+                remaining = available - layout.getLineBottom(besideLines - 1).toInt()
             }
 
-            fit == 0 -> below.add(paragraph)
-
             else -> {
-                val end = layout.getLineEnd(fit - 1)
+                val end = layout.getLineEnd(besideLines - 1)
                 val rest = paragraph.text.substring(end).trimStart()
 
-                beside.add(paragraph.copy(text = paragraph.text.substring(0, end).trimEnd(), maxLines = fit))
+                beside.add(
+                    paragraph.copy(
+                        text = paragraph.text.substring(0, end).trimEnd(),
+                        maxLines = besideLines,
+                    )
+                )
+                remaining = 0
 
                 if (rest.isNotEmpty()) {
-                    continuesBelow = below.isEmpty()
+                    continuesBelow = true
                     below.add(
                         paragraph.copy(
                             text = rest,
-                            maxLines = if (paragraph.maxLines == Int.MAX_VALUE) {
+                            maxLines = if (maxLines == Int.MAX_VALUE) {
                                 Int.MAX_VALUE
                             } else {
-                                paragraph.maxLines - fit
+                                maxLines - besideLines
                             },
                         )
                     )
@@ -164,10 +178,10 @@ internal fun splitAroundImage(
     return ImageWrapSplit(beside = beside, below = below, continuesBelow = continuesBelow)
 }
 
-private fun linesThatFit(layout: TextLayoutResult, height: Int): Int {
+private fun linesStartingWithin(layout: TextLayoutResult, height: Int): Int {
     var lines = 0
 
-    while (lines < layout.lineCount && layout.getLineBottom(lines) <= height) {
+    while (lines < layout.lineCount && layout.getLineTop(lines) < height) {
         lines++
     }
 

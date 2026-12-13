@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.preference.PreferenceManager
 import com.capyreader.app.common.FeedGroup
 import com.capyreader.app.common.ImagePreview
+import com.capyreader.app.common.InlineImageSize
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.ui.articles.ArticleListFontScale
 import com.capyreader.app.ui.articles.DefaultPaneExpansionIndex
@@ -191,6 +192,10 @@ class AppPreferences(context: Context) {
         // Capy Reader B: show the small and medium image previews before the title
         val imageOnStart: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_display_image_on_start", false)
+
+        // Capy Reader B: side of the image beside the title, in dp; see InlineImageSize
+        val imageSize: Preference<Int>
+            get() = preferenceStore.getInt("article_display_image_size", InlineImageSize.UNSET)
 
         val shortenTitles: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_display_shorten_titles", true)

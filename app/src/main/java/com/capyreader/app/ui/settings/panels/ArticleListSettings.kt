@@ -33,10 +33,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.capyreader.app.R
 import com.capyreader.app.common.ImagePreview
+import com.capyreader.app.common.InlineImageSize
 import com.capyreader.app.common.RowItem
 import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppTheme
@@ -49,7 +51,6 @@ import com.capyreader.app.ui.articles.ArticleRowOptions
 import com.capyreader.app.ui.articles.FaviconBadge
 import com.capyreader.app.ui.articles.MarkReadPosition
 import com.capyreader.app.ui.articles.StyleProviders
-import com.capyreader.app.ui.articles.inlineSize
 import com.capyreader.app.ui.articles.list.ArticleListItem
 import com.capyreader.app.ui.articles.list.TextAroundImage
 import com.capyreader.app.ui.articles.list.WrappedParagraph
@@ -74,6 +75,7 @@ fun ArticleListPreviewRow(viewModel: DisplaySettingsViewModel = koinViewModel())
             showFeedName = viewModel.showFeedName,
             imagePreview = viewModel.imagePreview,
             imageOnStart = viewModel.imageOnStart,
+            imageSize = viewModel.imageSize,
             fontScale = viewModel.fontScale,
             shortenTitles = viewModel.shortenTitles,
             dim = false,
@@ -107,6 +109,29 @@ fun ArticleListFontSizeRow(viewModel: DisplaySettingsViewModel = koinViewModel()
                 value = viewModel.fontScale.ordinal.toFloat(),
                 onValueChange = {
                     viewModel.updateFontScale(fontScales[it.roundToInt()])
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun ImageSizeRow(viewModel: DisplaySettingsViewModel = koinViewModel()) {
+    val steps = InlineImageSize.steps
+
+    FormSection(
+        title = stringResource(R.string.settings_article_list_image_size),
+        labelStyle = LabelStyle.COMPACT,
+    ) {
+        RowItem {
+            Slider(
+                // Only the image beside the title has an adjustable size
+                enabled = viewModel.imagePreview.showInline(),
+                steps = steps.size - 2,
+                valueRange = 0f..(steps.size - 1).toFloat(),
+                value = InlineImageSize.nearestStep(viewModel.imageSize).toFloat(),
+                onValueChange = {
+                    viewModel.updateImageSize(steps[it.roundToInt()])
                 }
             )
         }
@@ -170,14 +195,19 @@ fun ShortenTitlesRow(viewModel: DisplaySettingsViewModel = koinViewModel()) {
 
 @Composable
 fun ImagePreviewRow(viewModel: DisplaySettingsViewModel = koinViewModel()) {
+    // Capy Reader B: the image size slider replaces the small and medium previews
     PreferenceSelect(
-        selected = viewModel.imagePreview,
+        selected = if (viewModel.imagePreview == ImagePreview.SMALL) ImagePreview.MEDIUM else viewModel.imagePreview,
         update = viewModel::updateImagePreview,
-        options = ImagePreview.sorted,
+        options = listOf(ImagePreview.NONE, ImagePreview.MEDIUM, ImagePreview.LARGE),
         label = R.string.image_preview_label,
         disabledOption = ImagePreview.NONE,
         optionText = {
-            stringResource(id = it.translationKey)
+            if (it == ImagePreview.MEDIUM) {
+                stringResource(R.string.image_preview_menu_option_inline)
+            } else {
+                stringResource(id = it.translationKey)
+            }
         }
     )
 }
@@ -313,8 +343,8 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
             headlineContent = {
                 if (wrapImage) {
                     TextAroundImage(
-                        image = { PreviewImage(imagePreview = rowOptions.imagePreview) },
-                        imageSize = rowOptions.imagePreview.inlineSize(),
+                        image = { PreviewImage(imagePreview = rowOptions.imagePreview, inlineSize = rowOptions.imageSize) },
+                        imageSize = rowOptions.imageSize,
                         paragraphs = listOfNotNull(
                             WrappedParagraph(
                                 text = PREVIEW_TITLE,
@@ -330,6 +360,7 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                                     .merge(MaterialTheme.typography.bodyMedium)
                                     .copy(color = colors.supportingContentColor),
                                 maxLines = 2,
+                                fillBeside = true,
                             ).takeIf { rowOptions.showSummary },
                         ),
                     )
@@ -385,7 +416,7 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                             )
                         }
                         if (rowOptions.imagePreview == ImagePreview.LARGE) {
-                            PreviewImage(imagePreview = rowOptions.imagePreview)
+                            PreviewImage(imagePreview = rowOptions.imagePreview, inlineSize = rowOptions.imageSize)
                         }
                     }
                 }
@@ -398,7 +429,7 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                 null
             },
             trailingContent = if (rowOptions.imagePreview.showInline() && !wrapImage) {
-                { PreviewImage(imagePreview = rowOptions.imagePreview) }
+                { PreviewImage(imagePreview = rowOptions.imagePreview, inlineSize = rowOptions.imageSize) }
             } else {
                 null
             },
@@ -408,10 +439,9 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
 }
 
 @Composable
-private fun PreviewImage(imagePreview: ImagePreview) {
+private fun PreviewImage(imagePreview: ImagePreview, inlineSize: Dp) {
     val sizeModifier = when (imagePreview) {
-        ImagePreview.SMALL -> Modifier.size(56.dp)
-        ImagePreview.MEDIUM -> Modifier.size(84.dp)
+        ImagePreview.SMALL, ImagePreview.MEDIUM -> Modifier.size(inlineSize)
         else -> Modifier.fillMaxWidth().aspectRatio(3 / 2f)
     }
 
@@ -430,8 +460,7 @@ private fun PreviewImage(imagePreview: ImagePreview) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             modifier = Modifier.size(
                 when (imagePreview) {
-                    ImagePreview.SMALL -> 48.dp
-                    ImagePreview.MEDIUM -> 64.dp
+                    ImagePreview.SMALL, ImagePreview.MEDIUM -> inlineSize * 0.76f
                     else -> 80.dp
                 }
             )

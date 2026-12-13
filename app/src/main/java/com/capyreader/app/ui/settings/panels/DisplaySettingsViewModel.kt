@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.unit.dp
 import com.capyreader.app.common.ImagePreview
+import com.capyreader.app.common.InlineImageSize
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.BadgeStyle
 import com.capyreader.app.preferences.ReaderImageVisibility
@@ -35,6 +37,14 @@ class DisplaySettingsViewModel(
     private val _showSummary = mutableStateOf(appPreferences.articleListOptions.showSummary.get())
 
     var imageOnStart by mutableStateOf(appPreferences.articleListOptions.imageOnStart.get())
+        private set
+
+    var imageSize by mutableStateOf(
+        InlineImageSize.resolve(
+            stored = appPreferences.articleListOptions.imageSize.get(),
+            imagePreview = appPreferences.articleListOptions.imagePreview.get(),
+        )
+    )
         private set
 
     private val _showFeedName = mutableStateOf(appPreferences.articleListOptions.showFeedName.get())
@@ -102,9 +112,20 @@ class DisplaySettingsViewModel(
     }
 
     fun updateImagePreview(imagePreview: ImagePreview) {
+        // Keep the size of a former small preview once the menu no longer offers it
+        if (appPreferences.articleListOptions.imageSize.get() == InlineImageSize.UNSET && _imagePreview.value.showInline()) {
+            appPreferences.articleListOptions.imageSize.set(imageSize.value.toInt())
+        }
+
         appPreferences.articleListOptions.imagePreview.set(imagePreview)
 
         _imagePreview.value = imagePreview
+    }
+
+    fun updateImageSize(size: Int) {
+        appPreferences.articleListOptions.imageSize.set(size)
+
+        imageSize = size.dp
     }
 
     fun updateImageOnStart(onStart: Boolean) {

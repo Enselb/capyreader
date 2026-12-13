@@ -71,6 +71,7 @@ object SettingsRegistry {
                     settings = listOf(
                         Setting.ARTICLE_LIST_PREVIEW,
                         Setting.ARTICLE_LIST_FONT_SIZE,
+                        Setting.IMAGE_SIZE,
                         Setting.SHOW_FEED_NAME,
                         Setting.SHOW_FEED_ICONS,
                         Setting.SHOW_SUMMARY,
@@ -207,6 +208,7 @@ object SettingsRegistry {
             Setting.SORT_ORDER -> R.string.article_list_sort_title
             Setting.ARTICLE_LIST_PREVIEW -> null
             Setting.ARTICLE_LIST_FONT_SIZE -> R.string.article_font_scale_label
+            Setting.IMAGE_SIZE -> R.string.settings_article_list_image_size
             Setting.SHOW_FEED_NAME -> R.string.settings_article_list_feed_name
             Setting.SHOW_FEED_ICONS -> R.string.settings_article_list_feed_icons
             Setting.SHOW_SUMMARY -> R.string.settings_article_list_summary

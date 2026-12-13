@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.capyreader.app.R
 import com.capyreader.app.common.ImagePreview
+import com.capyreader.app.common.InlineImageSize
 import com.capyreader.app.preferences.AppTheme
 import com.capyreader.app.preferences.ThemeMode
 import com.capyreader.app.ui.articles.list.ArticleActionMenu
@@ -91,6 +92,7 @@ data class ArticleRowOptions(
     val showFeedName: Boolean = true,
     val imagePreview: ImagePreview = ImagePreview.default,
     val imageOnStart: Boolean = false,
+    val imageSize: Dp = InlineImageSize.default,
     val fontScale: ArticleListFontScale = ArticleListFontScale.MEDIUM,
     val shortenTitles: Boolean = true,
     val accentColors: Boolean = false,
@@ -150,8 +152,8 @@ fun ArticleRow(
                             .copy(color = colors.supportingContentColor)
 
                         TextAroundImage(
-                            image = { ArticleImage(imageURL = wrapImageURL, imagePreview = options.imagePreview) },
-                            imageSize = options.imagePreview.inlineSize(),
+                            image = { ArticleImage(imageURL = wrapImageURL, imagePreview = options.imagePreview, inlineSize = options.imageSize) },
+                            imageSize = options.imageSize,
                             paragraphs = listOfNotNull(
                                 WrappedParagraph(
                                     text = article.title,
@@ -169,6 +171,7 @@ fun ArticleRow(
                                         summaryStyle
                                     },
                                     maxLines = 2,
+                                    fillBeside = true,
                                 ).takeIf { article.summary.isNotBlank() && options.showSummary },
                             ),
                         )
@@ -258,7 +261,7 @@ fun ArticleRow(
                             )
                         }
                         if (imageURL != null && options.imagePreview == ImagePreview.LARGE) {
-                            ArticleImage(imageURL = imageURL, imagePreview = options.imagePreview)
+                            ArticleImage(imageURL = imageURL, imagePreview = options.imagePreview, inlineSize = options.imageSize)
                         }
                     }
                     }
@@ -275,7 +278,8 @@ fun ArticleRow(
                     {
                         ArticleImage(
                             imageURL = imageURL,
-                            imagePreview = options.imagePreview
+                            imagePreview = options.imagePreview,
+                            inlineSize = options.imageSize,
                         )
                     }
                 } else {
@@ -319,15 +323,12 @@ fun ArticleRow(
 @Composable
 private fun ArticleImage(
     imageURL: String,
-    imagePreview: ImagePreview
+    imagePreview: ImagePreview,
+    inlineSize: Dp = InlineImageSize.default,
 ) {
     val sizeModifier = when (imagePreview) {
-        ImagePreview.SMALL -> {
-            Modifier.size(SMALL_IMAGE_SIZE)
-        }
-
-        ImagePreview.MEDIUM -> {
-            Modifier.size(MEDIUM_IMAGE_SIZE)
+        ImagePreview.SMALL, ImagePreview.MEDIUM -> {
+            Modifier.size(inlineSize)
         }
 
         else -> {
@@ -348,7 +349,10 @@ private fun ArticleImage(
 }
 
 @Composable
-fun PlaceholderArticleRow(imagePreview: ImagePreview = ImagePreview.NONE) {
+fun PlaceholderArticleRow(
+    imagePreview: ImagePreview = ImagePreview.NONE,
+    imageSize: Dp = InlineImageSize.default,
+) {
     ListItem(
         leadingContent = {
             Box(
@@ -392,12 +396,7 @@ fun PlaceholderArticleRow(imagePreview: ImagePreview = ImagePreview.NONE) {
             if (imagePreview.showInline()) {
                 Box(
                     Modifier
-                        .size(
-                            when (imagePreview) {
-                                ImagePreview.MEDIUM -> MEDIUM_IMAGE_SIZE
-                                else -> SMALL_IMAGE_SIZE
-                            }
-                        )
+                        .size(imageSize)
                         .clip(MaterialTheme.shapes.small)
                         .background(colorScheme.surfaceContainer)
                 )
@@ -515,11 +514,6 @@ private val SELECTED_OUTLINE_VERTICAL_INSET = 2.dp
 private val SELECTED_OUTLINE_WIDTH = 2.dp
 private val SELECTED_OUTLINE_CORNER = 12.dp
 
-private val SMALL_IMAGE_SIZE = 56.dp
-private val MEDIUM_IMAGE_SIZE = 84.dp
-
-// Side of the square image shown beside the title
-fun ImagePreview.inlineSize(): Dp = if (this == ImagePreview.MEDIUM) MEDIUM_IMAGE_SIZE else SMALL_IMAGE_SIZE
 
 @Preview(
     uiMode = Configuration.UI_MODE_NIGHT_YES

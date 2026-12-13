@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.capyreader.app.R
+import com.capyreader.app.common.InlineImageSize
 import com.capyreader.app.common.asState
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.ui.isSinglePane
@@ -80,7 +81,7 @@ fun ArticleList(
 
                         Box(Modifier.animateItem()) {
                             if (item == null) {
-                                PlaceholderArticleRow(articleOptions.imagePreview)
+                                PlaceholderArticleRow(articleOptions.imagePreview, articleOptions.imageSize)
                             } else {
                                 ArticleRow(
                                     article = item,
@@ -186,6 +187,7 @@ fun rememberArticleOptions(appPreferences: AppPreferences = koinInject()): Artic
     val showFeedName by options.showFeedName.asState()
     val imagePreview by options.imagePreview.asState()
     val imageOnStart by options.imageOnStart.asState()
+    val storedImageSize by options.imageSize.asState()
     val fontScale by options.fontScale.asState()
     val shortenTitles by options.shortenTitles.asState()
     val accentColors by appPreferences.accentColors.asState()
@@ -196,6 +198,7 @@ fun rememberArticleOptions(appPreferences: AppPreferences = koinInject()): Artic
         showFeedName = showFeedName,
         imagePreview = imagePreview,
         imageOnStart = imageOnStart,
+        imageSize = InlineImageSize.resolve(storedImageSize, imagePreview),
         fontScale = fontScale,
         shortenTitles = shortenTitles,
         accentColors = accentColors,
