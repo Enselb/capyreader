@@ -1,16 +1,19 @@
 package com.capyreader.app.ui.articles.list
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -18,8 +21,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 data class WrappedParagraph(
     val text: String,
@@ -55,19 +60,36 @@ fun TextAroundImage(
             .coerceAtLeast(0)
         val paragraphSpacingPx = with(density) { paragraphSpacing.roundToPx() }
 
-        val split = remember(paragraphs, besideWidth, imagePx, paragraphSpacingPx, density) {
+        // The text moves up by this much so the top of its first capitals lines up with
+        // the top of the image, which stays where it is.
+        val firstStyle = paragraphs.firstOrNull()?.style
+        val textShift = remember(firstStyle, density) {
+            firstStyle?.let { capitalsTop(measurer, it, density) } ?: 0
+        }
+
+        val split = remember(paragraphs, besideWidth, imagePx, textShift, paragraphSpacingPx, density) {
             splitAroundImage(
                 measurer = measurer,
                 paragraphs = paragraphs,
                 besideWidth = besideWidth,
-                imageHeight = imagePx,
+                imageHeight = imagePx + textShift,
                 paragraphSpacing = paragraphSpacingPx,
             )
         }
 
-        Column {
+        Column(
+            Modifier.layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+
+                layout(placeable.width, (placeable.height - textShift).coerceAtLeast(0)) {
+                    placeable.place(0, -textShift)
+                }
+            }
+        ) {
             Row(horizontalArrangement = Arrangement.spacedBy(imageSpacing)) {
-                image()
+                Box(Modifier.padding(top = with(density) { textShift.toDp() })) {
+                    image()
+                }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(paragraphSpacing),
                     modifier = Modifier.weight(1f),
@@ -94,6 +116,25 @@ private fun ParagraphText(paragraph: WrappedParagraph) {
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+// Cap height of Roboto, the app's text font, as a share of the font size
+private const val CAP_HEIGHT = 0.711f
+
+/** Distance from the top of a line of text to the top of its capitals, in px */
+private fun capitalsTop(
+    measurer: TextMeasurer,
+    style: TextStyle,
+    density: Density,
+): Int {
+    if (!style.fontSize.isSp) {
+        return 0
+    }
+
+    val baseline = measurer.measure(text = "H", style = style).firstBaseline
+    val capHeight = with(density) { style.fontSize.toPx() } * CAP_HEIGHT
+
+    return (baseline - capHeight).roundToInt().coerceAtLeast(0)
 }
 
 internal data class ImageWrapSplit(
