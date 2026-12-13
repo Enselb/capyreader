@@ -122,6 +122,15 @@ class DisplaySettingsViewModel(
         _imagePreview.value = imagePreview
     }
 
+    var lineSpacing by mutableStateOf(appPreferences.articleListOptions.lineSpacing.get())
+        private set
+
+    fun updateLineSpacing(percent: Int) {
+        appPreferences.articleListOptions.lineSpacing.set(percent)
+
+        lineSpacing = percent
+    }
+
     fun updateImageSize(size: Int) {
         appPreferences.articleListOptions.imageSize.set(size)
 

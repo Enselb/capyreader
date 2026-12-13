@@ -3,6 +3,7 @@
     <string name="reader_show_embed">Afficher le contenu %1$s</string>
     <string name="settings_article_list_image_on_start">Afficher l\'aperçu de l\'image à gauche</string>
     <string name="settings_article_list_image_size">Taille de l\'image</string>
+    <string name="settings_article_list_line_spacing">Interligne</string>
     <string name="image_preview_menu_option_inline">À côté du texte</string>
     <string name="settings_section_backup">Sauvegarde des paramètres</string>
     <string name="settings_backup_supporting">Enregistrez vos préférences dans un fichier pour les restaurer après une nouvelle installation. Les comptes et les flux ne sont pas inclus : utilisez l\'export OPML pour les flux.</string>

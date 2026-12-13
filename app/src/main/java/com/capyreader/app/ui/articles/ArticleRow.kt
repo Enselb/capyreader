@@ -63,6 +63,8 @@ import coil3.compose.AsyncImage
 import com.capyreader.app.R
 import com.capyreader.app.common.ImagePreview
 import com.capyreader.app.common.InlineImageSize
+import com.capyreader.app.common.LineSpacing
+import com.capyreader.app.common.withLineSpacing
 import com.capyreader.app.preferences.AppTheme
 import com.capyreader.app.preferences.ThemeMode
 import com.capyreader.app.ui.articles.list.ArticleActionMenu
@@ -93,6 +95,7 @@ data class ArticleRowOptions(
     val imagePreview: ImagePreview = ImagePreview.default,
     val imageOnStart: Boolean = false,
     val imageSize: Dp = InlineImageSize.default,
+    val lineSpacing: Int = LineSpacing.DEFAULT,
     val fontScale: ArticleListFontScale = ArticleListFontScale.MEDIUM,
     val shortenTitles: Boolean = true,
     val accentColors: Boolean = false,
@@ -150,6 +153,7 @@ fun ArticleRow(
                         val summaryStyle = LocalTextStyle.current
                             .merge(MaterialTheme.typography.bodyMedium)
                             .copy(color = colors.supportingContentColor)
+                            .withLineSpacing(options.lineSpacing)
 
                         TextAroundImage(
                             image = { ArticleImage(imageURL = wrapImageURL, imagePreview = options.imagePreview, inlineSize = options.imageSize) },
@@ -160,7 +164,7 @@ fun ArticleRow(
                                     style = LocalTextStyle.current.copy(
                                         color = LocalContentColor.current,
                                         fontWeight = titleWeight,
-                                    ),
+                                    ).withLineSpacing(options.lineSpacing),
                                     maxLines = if (options.shortenTitles) 3 else Int.MAX_VALUE,
                                 ).takeIf { article.title.isNotBlank() },
                                 WrappedParagraph(
@@ -180,6 +184,7 @@ fun ArticleRow(
                             article.title,
                             maxLines = if (options.shortenTitles) 3 else Int.MAX_VALUE,
                             overflow = TextOverflow.Ellipsis,
+                            lineHeight = LocalTextStyle.current.lineHeight.withLineSpacing(options.lineSpacing),
                             fontWeight = if (deEmphasizeFontWeight) FontWeight.Light else FontWeight.Bold,
                         )
                     }
@@ -257,6 +262,7 @@ fun ArticleRow(
                                 text = article.summary,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
+                                lineHeight = LocalTextStyle.current.lineHeight.withLineSpacing(options.lineSpacing),
                                 fontWeight = if (deEmphasizeFontWeight) FontWeight.Light else null,
                             )
                         }

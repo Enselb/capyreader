@@ -39,6 +39,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.capyreader.app.R
 import com.capyreader.app.common.ImagePreview
 import com.capyreader.app.common.InlineImageSize
+import com.capyreader.app.common.LineSpacing
+import com.capyreader.app.common.withLineSpacing
 import com.capyreader.app.common.RowItem
 import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppTheme
@@ -76,6 +78,7 @@ fun ArticleListPreviewRow(viewModel: DisplaySettingsViewModel = koinViewModel())
             imagePreview = viewModel.imagePreview,
             imageOnStart = viewModel.imageOnStart,
             imageSize = viewModel.imageSize,
+            lineSpacing = viewModel.lineSpacing,
             fontScale = viewModel.fontScale,
             shortenTitles = viewModel.shortenTitles,
             dim = false,
@@ -109,6 +112,27 @@ fun ArticleListFontSizeRow(viewModel: DisplaySettingsViewModel = koinViewModel()
                 value = viewModel.fontScale.ordinal.toFloat(),
                 onValueChange = {
                     viewModel.updateFontScale(fontScales[it.roundToInt()])
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun LineSpacingRow(viewModel: DisplaySettingsViewModel = koinViewModel()) {
+    val steps = LineSpacing.steps
+
+    FormSection(
+        title = stringResource(R.string.settings_article_list_line_spacing),
+        labelStyle = LabelStyle.COMPACT,
+    ) {
+        RowItem {
+            Slider(
+                steps = steps.size - 2,
+                valueRange = 0f..(steps.size - 1).toFloat(),
+                value = LineSpacing.nearestStep(viewModel.lineSpacing).toFloat(),
+                onValueChange = {
+                    viewModel.updateLineSpacing(steps[it.roundToInt()])
                 }
             )
         }
@@ -351,14 +375,15 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                                 style = LocalTextStyle.current.copy(
                                     color = LocalContentColor.current,
                                     fontWeight = FontWeight.Bold,
-                                ),
+                                ).withLineSpacing(rowOptions.lineSpacing),
                                 maxLines = if (rowOptions.shortenTitles) 3 else Int.MAX_VALUE,
                             ),
                             WrappedParagraph(
                                 text = PREVIEW_SUMMARY,
                                 style = LocalTextStyle.current
                                     .merge(MaterialTheme.typography.bodyMedium)
-                                    .copy(color = colors.supportingContentColor),
+                                    .copy(color = colors.supportingContentColor)
+                                    .withLineSpacing(rowOptions.lineSpacing),
                                 maxLines = 2,
                                 fillBeside = true,
                             ).takeIf { rowOptions.showSummary },
@@ -369,6 +394,7 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                         text = PREVIEW_TITLE,
                         maxLines = if (rowOptions.shortenTitles) 3 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
+                        lineHeight = LocalTextStyle.current.lineHeight.withLineSpacing(rowOptions.lineSpacing),
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -413,6 +439,7 @@ private fun PreviewArticleRow(rowOptions: ArticleRowOptions) {
                                 text = PREVIEW_SUMMARY,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
+                                lineHeight = LocalTextStyle.current.lineHeight.withLineSpacing(rowOptions.lineSpacing),
                             )
                         }
                         if (rowOptions.imagePreview == ImagePreview.LARGE) {

@@ -5,6 +5,7 @@ import androidx.preference.PreferenceManager
 import com.capyreader.app.common.FeedGroup
 import com.capyreader.app.common.ImagePreview
 import com.capyreader.app.common.InlineImageSize
+import com.capyreader.app.common.LineSpacing
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.ui.articles.ArticleListFontScale
 import com.capyreader.app.ui.articles.DefaultPaneExpansionIndex
@@ -196,6 +197,10 @@ class AppPreferences(context: Context) {
         // Capy Reader B: side of the image beside the title, in dp; see InlineImageSize
         val imageSize: Preference<Int>
             get() = preferenceStore.getInt("article_display_image_size", InlineImageSize.UNSET)
+
+        // Capy Reader B: line spacing of titles and summaries, in percent; see LineSpacing
+        val lineSpacing: Preference<Int>
+            get() = preferenceStore.getInt("article_display_line_spacing", LineSpacing.DEFAULT)
 
         val shortenTitles: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_display_shorten_titles", true)

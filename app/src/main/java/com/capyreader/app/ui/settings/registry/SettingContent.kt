@@ -18,6 +18,7 @@ import com.capyreader.app.ui.settings.panels.FiltersRow
 import com.capyreader.app.ui.settings.panels.HorizontalPaginationRow
 import com.capyreader.app.ui.settings.panels.ImageOnStartRow
 import com.capyreader.app.ui.settings.panels.ImageSizeRow
+import com.capyreader.app.ui.settings.panels.LineSpacingRow
 import com.capyreader.app.ui.settings.panels.ImagePreviewRow
 import com.capyreader.app.ui.settings.panels.InAppBrowserRow
 import com.capyreader.app.ui.settings.panels.KeepScreenOnRow
@@ -74,6 +75,7 @@ fun SettingContent(
         Setting.SORT_ORDER -> SortOrderSetting()
         Setting.ARTICLE_LIST_PREVIEW -> ArticleListPreviewRow()
         Setting.ARTICLE_LIST_FONT_SIZE -> ArticleListFontSizeRow()
+        Setting.LINE_SPACING -> LineSpacingRow()
         Setting.IMAGE_SIZE -> ImageSizeRow()
         Setting.SHOW_FEED_NAME -> ShowFeedNameRow()
         Setting.SHOW_FEED_ICONS -> ShowFeedIconsRow()

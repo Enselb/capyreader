@@ -188,6 +188,7 @@ fun rememberArticleOptions(appPreferences: AppPreferences = koinInject()): Artic
     val imagePreview by options.imagePreview.asState()
     val imageOnStart by options.imageOnStart.asState()
     val storedImageSize by options.imageSize.asState()
+    val lineSpacing by options.lineSpacing.asState()
     val fontScale by options.fontScale.asState()
     val shortenTitles by options.shortenTitles.asState()
     val accentColors by appPreferences.accentColors.asState()
@@ -199,6 +200,7 @@ fun rememberArticleOptions(appPreferences: AppPreferences = koinInject()): Artic
         imagePreview = imagePreview,
         imageOnStart = imageOnStart,
         imageSize = InlineImageSize.resolve(storedImageSize, imagePreview),
+        lineSpacing = lineSpacing,
         fontScale = fontScale,
         shortenTitles = shortenTitles,
         accentColors = accentColors,
