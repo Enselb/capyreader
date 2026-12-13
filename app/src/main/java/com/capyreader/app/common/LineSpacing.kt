@@ -11,7 +11,7 @@ import kotlin.math.abs
  */
 object LineSpacing {
     /** Slider steps, in percent */
-    val steps = listOf(85, 90, 95, 100, 110, 120, 130)
+    val steps = listOf(60, 70, 80, 90, 100, 110, 120)
 
     const val DEFAULT = 100
 
