@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title>Tom’s Hardware</title>
+<link>https://www.tomshardware.fr/</link>
+<description>Hardware</description>
+<item>
+<title>Carte mère</title>
+<link>https://www.tomshardware.fr/carte-mere/</link>
+<description><![CDATA[<p>Les premiers visuels.</p>]]></description>
+<media:group>
+<media:content url="https://www.tomshardware.fr/content/uploads/board.jpg" type="image/jpeg" medium="image" width="1600" height="900">
+<media:title type="plain">board</media:title>
+</media:content>
+<media:content url="https://www.tomshardware.fr/content/uploads/board-150x150.jpg" type="image/jpeg" medium="image" width="150" height="150" />
+</media:group>
+</item>
+<item>
+<title>Vidéo</title>
+<link>https://www.tomshardware.fr/video/</link>
+<media:group>
+<media:content url="https://www.tomshardware.fr/video.mp4" type="video/mp4" medium="video" />
+<media:thumbnail url="https://www.tomshardware.fr/video.jpg" />
+</media:group>
+</item>
+</channel>
+</rss>

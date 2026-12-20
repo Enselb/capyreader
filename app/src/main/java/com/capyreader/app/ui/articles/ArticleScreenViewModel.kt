@@ -547,6 +547,10 @@ class ArticleScreenViewModel(
                 WidgetUpdater.update(context)
             }
 
+            viewModelScope.launchIO {
+                account.refreshFavicons()
+            }
+
             onComplete()
         }
     }

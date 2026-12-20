@@ -35,6 +35,10 @@ class AccountPreferences(
     val canSaveArticleExternally: Preference<Boolean>
         get() = store.getBoolean("can_save_article_externally", false)
 
+    // Capy Reader B: next time to look up each feed's icon, see FaviconSchedule
+    val faviconSchedule: Preference<Set<String>>
+        get() = store.getStringSet("favicon_schedule")
+
     val lastRefreshedAt: Preference<Long>
         get() = store.getLong("last_refreshed_at", 0L)
 

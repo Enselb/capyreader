@@ -89,6 +89,7 @@ class OPMLImportWorker(
         coroutineScope {
             launch {
                 account.refresh()
+                account.refreshFavicons()
             }
         }
     }

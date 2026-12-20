@@ -42,6 +42,8 @@ internal sealed class RssKeyword(val value: String) {
         data object Category : RssKeyword("category")
         data object Thumbnail : RssKeyword("media:thumbnail")
         data object MediaContent : RssKeyword("media:content")
+        data object MediaGroup : RssKeyword("media:group")
+        data object Medium : RssKeyword("medium")
         data object Enclosure : RssKeyword("enclosure")
         data object Content : RssKeyword("content:encoded")
         data object PubDate : RssKeyword("pubDate")

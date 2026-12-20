@@ -62,6 +62,18 @@ class FaviconFinderTest {
     }
 
     @Test
+    fun parse_skipsMaskIcon() = runTest {
+        val html = """
+            <link rel="mask-icon" href="/mask.svg">
+            <link rel="icon" href="/icon.png">
+        """.trimIndent()
+
+        val result = faviconFinder.parse(html, baseURL)
+
+        assertEquals("https://example.com/icon.png", result)
+    }
+
+    @Test
     fun siteURL_returnsSiteURL() {
         val feed = Feed(
             id = "1",

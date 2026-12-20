@@ -156,6 +156,8 @@ internal class RssFeedHandler(val document: Document) : FeedHandler {
                     channelFactory.articleBuilder.addEnclosure(url = url, type = type)
                 }
 
+                RssKeyword.Item.MediaGroup.value -> mediaGroup(node)
+
                 RssKeyword.Item.Thumbnail.value -> {
                     val url = node.attr(RssKeyword.Url.value)
                     channelFactory.articleBuilder.image(url)
@@ -250,6 +252,23 @@ internal class RssFeedHandler(val document: Document) : FeedHandler {
 
         channelFactory.buildArticle()
     }
+
+    /**
+     * A group lists versions of the same media, e.g. an image and its thumbnail, so only
+     * the first image is kept and none of them become enclosures.
+     */
+    private fun mediaGroup(group: Element) {
+        val image = group.children().firstOrNull { it.isMediaImage() }
+            ?: group.children().firstOrNull { it.tagName() == RssKeyword.Item.Thumbnail.value }
+            ?: return
+
+        channelFactory.articleBuilder.image(image.attr(RssKeyword.Url.value))
+    }
+
+    private fun Element.isMediaImage(): Boolean =
+        tagName() == RssKeyword.Item.MediaContent.value &&
+                (attr(RssKeyword.Item.Medium.value) == "image" ||
+                        attr(RssKeyword.Item.Type.value).startsWith("image/"))
 
     private fun withDocument(selector: String, onElement: (element: Element) -> Unit) {
         document.select(selector).first()?.children()?.forEach(onElement)

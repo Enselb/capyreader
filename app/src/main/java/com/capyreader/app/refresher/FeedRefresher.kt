@@ -30,6 +30,7 @@ class FeedRefresher(
             account.refresh()
             notificationHelper.notify(since = since)
             WidgetUpdater.update(appContext)
+            account.refreshFavicons()
         }
     }
 }

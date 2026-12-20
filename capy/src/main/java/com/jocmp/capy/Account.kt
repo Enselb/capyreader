@@ -7,6 +7,7 @@ import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.accounts.AutoDelete
 import com.jocmp.capy.accounts.FaviconFinder
 import com.jocmp.capy.accounts.FaviconPolicy
+import com.jocmp.capy.accounts.FaviconSchedule
 import com.jocmp.capy.accounts.LocalOkHttpClient
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.accounts.asOPML
@@ -41,6 +42,9 @@ import com.jocmp.feedfinder.DefaultFeedFinder
 import com.jocmp.feedfinder.FeedFinder
 import com.jocmp.minifluxclient.Miniflux
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -110,6 +114,7 @@ data class Account(
     private val syncStatusRecords = SyncStatusRecords(database)
 
     private val sendArticleStatusMutex = Mutex()
+    private val refreshFaviconsMutex = Mutex()
 
     private val feedFinder: FeedFinder by lazy { DefaultFeedFinder(localHttpClient) }
 
@@ -542,14 +547,43 @@ data class Account(
         findFeed(feedID)?.let { findFavicon(it) }
     }
 
-    private suspend fun findFavicon(feed: Feed) {
-        withIOContext {
-            val siteURL = FaviconFinder.siteURL(feed) ?: return@withIOContext
-
-            faviconFinder.find(siteURL)?.let {
-                feedRecords.updateFavicon(feed.id, it)
-            }
+    /**
+     * Capy Reader B: looks up the site icon of feeds that are due, so imported feeds and
+     * feeds whose channel image isn't an icon get the right one without "Reload Icon".
+     */
+    suspend fun refreshFavicons() {
+        if (source != Source.LOCAL || !refreshFaviconsMutex.tryLock()) {
+            return
         }
+
+        try {
+            val now = nowUTC().toEpochSecond()
+            val feeds = feedRecords.feeds().first().filterNot { it.isReadLater }
+            val feedIDs = feeds.map { it.id }.toSet()
+            val schedule = FaviconSchedule(preferences.faviconSchedule.get())
+
+            // Saved after each batch so an interrupted run resumes where it stopped
+            feeds.filter { schedule.isDue(it.id, now) }.chunked(FAVICON_BATCH_SIZE).forEach { batch ->
+                val results = coroutineScope {
+                    batch.map { feed -> async { feed.id to findFavicon(feed) } }.awaitAll()
+                }.toMap()
+
+                preferences.faviconSchedule.set(
+                    FaviconSchedule(preferences.faviconSchedule.get())
+                        .updated(results, feedIDs = feedIDs, now = now)
+                )
+            }
+        } finally {
+            refreshFaviconsMutex.unlock()
+        }
+    }
+
+    private suspend fun findFavicon(feed: Feed): Boolean = withIOContext {
+        val siteURL = FaviconFinder.siteURL(feed) ?: return@withIOContext false
+        val faviconURL = faviconFinder.find(siteURL) ?: return@withIOContext false
+
+        feedRecords.updateFavicon(feed.id, faviconURL)
+        true
     }
 
     val supportsMultiFolderFeeds: Boolean
@@ -572,6 +606,8 @@ data class Account(
         return opml
     }
 }
+
+private const val FAVICON_BATCH_SIZE = 6
 
 private fun <T> missingFolderError() = Result.failure<T>(Throwable("Folder not found"))
 

@@ -16,8 +16,8 @@ class FaviconFinder(
     private val acceptLanguage: String = "",
 ) {
     suspend fun find(url: URL): String? {
-        val html = ArticleContent(httpClient, userAgent, acceptLanguage).fetch(url).getOrNull()
-            ?: return null
+        // Some sites refuse the page but still serve /favicon.ico
+        val html = ArticleContent(httpClient, userAgent, acceptLanguage).fetch(url).getOrNull().orEmpty()
 
         return parse(html, baseURL = url.toString())
     }
@@ -27,7 +27,8 @@ class FaviconFinder(
 
         val doc = Jsoup.parse(html, baseURL)
 
-        doc.select("link[rel~=icon]").forEach {
+        // A mask-icon is a one-color silhouette
+        doc.select("link[rel~=icon]:not([rel~=mask-icon])").forEach {
             iconURLs.add(it.attr("abs:href"))
         }
 
