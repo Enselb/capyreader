@@ -121,6 +121,14 @@ object SettingsRegistry {
                     ),
                 ),
                 SettingsSection(
+                    title = R.string.ai_summary_title,
+                    settings = listOf(
+                        Setting.AI_SUMMARY_PROVIDER,
+                        Setting.AI_SUMMARY_API_KEY,
+                        Setting.AI_SUMMARY_LENGTH,
+                    ),
+                ),
+                SettingsSection(
                     title = R.string.settings_section_browser,
                     settings = listOf(Setting.IN_APP_BROWSER),
                 ),
@@ -232,6 +240,9 @@ object SettingsRegistry {
             Setting.STICKY_FULL_CONTENT -> R.string.settings_option_full_content_title
             Setting.PIN_TOOLBARS -> R.string.settings_options_reader_pin_top_toolbar
             Setting.RENDER_MATH -> R.string.settings_reader_render_math_title
+            Setting.AI_SUMMARY_PROVIDER -> R.string.ai_summary_provider
+            Setting.AI_SUMMARY_API_KEY -> R.string.ai_summary_api_key
+            Setting.AI_SUMMARY_LENGTH -> R.string.ai_summary_length
             Setting.IN_APP_BROWSER -> R.string.settings_option_in_app_browser
             Setting.READER_SWIPE_DOWN -> R.string.settings_gestures_reader_swipe_down
             Setting.READER_SWIPE_UP -> R.string.settings_gestures_reader_swipe_up

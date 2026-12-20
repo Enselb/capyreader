@@ -14,4 +14,31 @@
     <string name="settings_backup_export_success">Settings saved</string>
     <string name="settings_backup_import_success">Settings restored</string>
     <string name="settings_backup_error">Couldn\'t read or write the settings file</string>
+    <string name="ai_summary_title">AI summary</string>
+    <string name="ai_summary_provider">Summary service</string>
+    <string name="ai_summary_api_key">API key</string>
+    <!-- %1$s is a service name, e.g. Gemini -->
+    <string name="ai_summary_api_key_label">%1$s API key</string>
+    <string name="ai_summary_get_key">Create a %1$s key</string>
+    <string name="ai_summary_show_key">Show key</string>
+    <string name="ai_summary_hide_key">Hide key</string>
+    <string name="ai_summary_notice_gemini">Has a free tier with limits. On it, Google may use the text of the articles you summarize to improve its products.</string>
+    <string name="ai_summary_notice_mistral">Paid: the free mode doesn\'t cover the API. Needs credits, or a Pro or Team plan.</string>
+    <string name="ai_summary_notice_claude">Paid by use, from the credits of your Claude Console account.</string>
+    <string name="ai_summary_length">Summary length</string>
+    <string name="ai_summary_length_short">Short</string>
+    <string name="ai_summary_length_medium">Medium</string>
+    <string name="ai_summary_length_long">Long</string>
+    <string name="ai_summary_close">Close summary</string>
+    <string name="ai_summary_retry">Try again</string>
+    <string name="ai_summary_disclaimer">Written by %1$s. It may contain mistakes.</string>
+    <string name="ai_summary_error_missing_key">Add your %1$s API key in Settings &gt; Reader &gt; AI summary.</string>
+    <string name="ai_summary_error_invalid_key">%1$s rejected the API key. Check it in Settings &gt; Reader &gt; AI summary.</string>
+    <string name="ai_summary_error_too_short">This text is too short to summarize. Load the full article, then try again.</string>
+    <string name="ai_summary_error_rate_limited">The %1$s limit has been reached. Try again later.</string>
+    <string name="ai_summary_error_payment">Your %1$s account has no credits for the API.</string>
+    <string name="ai_summary_error_refused">%1$s declined to summarize this article.</string>
+    <string name="ai_summary_error_network">Couldn\'t reach %1$s. Check your connection.</string>
+    <!-- %2$d is an HTTP status code -->
+    <string name="ai_summary_error_unexpected">%1$s returned an error (code %2$d).</string>
 </resources>

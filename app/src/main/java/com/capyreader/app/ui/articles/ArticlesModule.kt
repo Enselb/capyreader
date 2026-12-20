@@ -1,6 +1,8 @@
 package com.capyreader.app.ui.articles
 
 import com.capyreader.app.preferences.AppPreferences
+import com.capyreader.app.summaries.ArticleSummarizer
+import com.capyreader.app.summaries.ArticleSummaryViewModel
 import com.capyreader.app.ui.addintent.AddLinkViewModel
 import com.capyreader.app.ui.articles.audio.AudioPlayerController
 import com.capyreader.app.ui.articles.feeds.edit.EditFeedViewModel
@@ -11,6 +13,13 @@ import org.koin.dsl.module
 
 internal val articlesModule = module {
     single { ArticleSessionCutoff() }
+    single { ArticleSummarizer() }
+    viewModel {
+        ArticleSummaryViewModel(
+            appPreferences = get(),
+            summarizer = get(),
+        )
+    }
     factory {
         AddFeedViewModel(
             account = get(),

@@ -63,6 +63,21 @@ class SettingsBackupTest {
     }
 
     @Test
+    fun `leaves out API keys`() {
+        val source = preferences("keys_source").apply {
+            edit()
+                .apply { SummaryProvider.entries.forEach { putString(it.apiKeyPreference, "secret") } }
+                .putString("ai_summary_length", "LONG")
+                .commit()
+        }
+
+        val backup = SettingsBackup.export(source)
+
+        assertFalse(backup.contains("secret"))
+        assertEquals(1, SettingsBackup.restore(backup, preferences("keys_target")))
+    }
+
+    @Test
     fun `rejects files that are not a settings backup`() {
         assertThrows(SettingsBackup.InvalidBackupError::class.java) {
             SettingsBackup.decode("""{"preferences": {}}""")

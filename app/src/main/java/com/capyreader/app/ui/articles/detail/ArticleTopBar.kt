@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Save
@@ -63,6 +64,8 @@ fun ArticleTopBar(
     onDeletePage: () -> Unit = {},
     isFullscreen: Boolean = false,
     onToggleFullscreen: () -> Unit = {},
+    canSummarize: Boolean = false,
+    onToggleSummary: () -> Unit = {},
     onClose: () -> Unit,
 ) {
     val containerColor = MaterialTheme.colorScheme.surface
@@ -158,6 +161,20 @@ fun ArticleTopBar(
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
+                            }
+                        }
+                        ToolbarTooltip(
+                            message = stringResource(R.string.ai_summary_title)
+                        ) {
+                            IconButton(
+                                onClick = onToggleSummary,
+                                enabled = canSummarize,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.AutoAwesome,
+                                    contentDescription = stringResource(R.string.ai_summary_title),
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                         }
                         ToolbarTooltip(

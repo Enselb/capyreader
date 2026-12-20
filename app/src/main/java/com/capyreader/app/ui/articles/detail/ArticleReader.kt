@@ -79,6 +79,7 @@ fun ArticleReader(
     currentAudioUrl: String? = null,
     isAudioPlaying: Boolean = false,
     isAudioBuffering: Boolean = false,
+    summary: @Composable () -> Unit = {},
     appPreferences: AppPreferences = koinInject(),
 ) {
     val (shareLink, setShareLink) = rememberSaveableShareLink()
@@ -236,6 +237,7 @@ fun ArticleReader(
                 onSelectAudio = onSelectAudio,
                 onPauseAudio = onPauseAudio,
                 onElementPositioned = { index, coordinates -> anchors.register(index, coordinates) },
+                summary = summary,
             )
         }
     }

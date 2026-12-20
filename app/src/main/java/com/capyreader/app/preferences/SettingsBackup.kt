@@ -27,8 +27,9 @@ object SettingsBackup {
     private const val FORMAT = "capy-reader-settings"
     private const val VERSION = 1
 
-    // Tied to an account rather than to the reader's taste
-    private val excludedKeys = setOf("account_id", "article_filter")
+    // Tied to an account rather than to the reader's taste, or secret: the file is plain text
+    private val excludedKeys = setOf("account_id", "article_filter") +
+            SummaryProvider.entries.map { it.apiKeyPreference }
 
     private val json = Json { prettyPrint = true }
 

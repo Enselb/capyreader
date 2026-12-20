@@ -31,6 +31,8 @@ class AppPreferences(context: Context) {
 
     val articleListOptions = ArticleListOptions(preferenceStore)
 
+    val summaryOptions = SummaryOptions(preferenceStore)
+
     val isLoggedIn
         get() = accountID.get().isNotBlank()
 
@@ -155,6 +157,19 @@ class AppPreferences(context: Context) {
 
         val titleFollowsBodyFont: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_title_follows_body_font", false)
+    }
+
+    // Capy Reader B: AI summary of an article
+    class SummaryOptions(private val preferenceStore: PreferenceStore) {
+        val provider: Preference<SummaryProvider>
+            get() = preferenceStore.getEnum("ai_summary_provider", SummaryProvider.default)
+
+        val length: Preference<SummaryLength>
+            get() = preferenceStore.getEnum("ai_summary_length", SummaryLength.default)
+
+        fun apiKey(provider: SummaryProvider): Preference<String> {
+            return preferenceStore.getString(provider.apiKeyPreference)
+        }
     }
 
     class ArticleListOptions(private val preferenceStore: PreferenceStore) {

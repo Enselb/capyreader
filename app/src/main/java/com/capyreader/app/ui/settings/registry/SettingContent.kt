@@ -51,6 +51,9 @@ import com.capyreader.app.ui.settings.panels.ShowSummaryRow
 import com.capyreader.app.ui.settings.panels.SortOrderSetting
 import com.capyreader.app.ui.settings.panels.StarredExportRow
 import com.capyreader.app.ui.settings.panels.StickyFullContentRow
+import com.capyreader.app.ui.settings.panels.SummaryApiKeyRow
+import com.capyreader.app.ui.settings.panels.SummaryLengthRow
+import com.capyreader.app.ui.settings.panels.SummaryProviderRow
 import com.capyreader.app.ui.settings.panels.TapToPageRow
 import com.capyreader.app.ui.settings.panels.TestNotificationSettingRow
 import com.capyreader.app.ui.settings.panels.ThemeModeRow
@@ -98,6 +101,9 @@ fun SettingContent(
         Setting.STICKY_FULL_CONTENT -> StickyFullContentRow()
         Setting.PIN_TOOLBARS -> PinToolbarsRow()
         Setting.RENDER_MATH -> RenderMathRow()
+        Setting.AI_SUMMARY_PROVIDER -> SummaryProviderRow()
+        Setting.AI_SUMMARY_API_KEY -> SummaryApiKeyRow()
+        Setting.AI_SUMMARY_LENGTH -> SummaryLengthRow()
         Setting.IN_APP_BROWSER -> InAppBrowserRow()
         Setting.READER_SWIPE_DOWN -> ReaderSwipeDownRow()
         Setting.READER_SWIPE_UP -> ReaderSwipeUpRow()

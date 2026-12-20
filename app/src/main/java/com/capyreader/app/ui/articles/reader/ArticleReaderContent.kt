@@ -39,6 +39,7 @@ fun ArticleReaderContent(
     onPauseAudio: () -> Unit,
     modifier: Modifier = Modifier,
     onElementPositioned: (index: Int, coordinates: LayoutCoordinates) -> Unit = { _, _ -> },
+    summary: @Composable () -> Unit = {},
 ) {
     val readerStyle = LocalReaderStyle.current
     val audioEnclosures = article.enclosures.filter { it.type.startsWith("audio/") }
@@ -59,6 +60,8 @@ fun ArticleReaderContent(
                 article = article,
                 onOpenLink = onOpenExternalLink,
             )
+
+            summary()
 
             audioEnclosures.forEach { enclosure ->
                 val isCurrentAudio = currentAudioUrl == enclosure.url.toString()

@@ -23,6 +23,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,14 +43,19 @@ import com.capyreader.app.preferences.ArticleVerticalSwipe.LOAD_FULL_CONTENT
 import com.capyreader.app.preferences.ArticleVerticalSwipe.NEXT_ARTICLE
 import com.capyreader.app.preferences.ArticleVerticalSwipe.OPEN_ARTICLE_IN_BROWSER
 import com.capyreader.app.preferences.ArticleVerticalSwipe.PREVIOUS_ARTICLE
+import com.capyreader.app.summaries.ArticleSummaryViewModel
+import com.capyreader.app.summaries.plainText
 import com.capyreader.app.ui.LocalLinkOpener
 import com.capyreader.app.ui.articles.LocalFullContent
+import com.capyreader.app.ui.articles.reader.ArticleSummaryCard
 import com.capyreader.app.ui.articles.reader.PageDirection
 import com.capyreader.app.ui.collectChangesWithDefault
 import com.capyreader.app.ui.components.pullrefresh.SwipeRefresh
 import com.capyreader.app.ui.components.LocalSnackbarHost
 import com.jocmp.capy.Article
 import com.jocmp.mallet.LinearArticle
+import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
 @Composable
@@ -74,8 +80,10 @@ fun ArticleView(
     isAudioBuffering: Boolean = false,
     isFullscreen: Boolean = false,
     onToggleFullscreen: () -> Unit = {},
-    appPreferences: AppPreferences = koinInject()
+    appPreferences: AppPreferences = koinInject(),
+    summaryViewModel: ArticleSummaryViewModel = koinViewModel(),
 ) {
+    val scope = rememberCoroutineScope()
     val enableHorizontalPager by appPreferences.readerOptions.enableHorizontaPagination.collectChangesWithDefault()
     val fullContent = LocalFullContent.current
     val openLink = articleOpenLink(article)
@@ -93,6 +101,17 @@ fun ArticleView(
     val hasNext = nextArticleID != null
 
     val articleScrollStates = rememberArticleScrollStates()
+
+    fun toggleSummary() {
+        val content = flattened ?: return
+
+        if (summaryViewModel.summary(article.id) != null) {
+            summaryViewModel.close(article.id)
+        } else {
+            summaryViewModel.load(article.id, title = article.title, text = content.plainText())
+            scope.launch { articleScrollStates.scrollState(article.id).animateScrollTo(0) }
+        }
+    }
 
 
     var openAtEnd by remember { mutableStateOf<String?>(null) }
@@ -204,6 +223,22 @@ fun ArticleView(
                                 currentAudioUrl = currentAudioUrl,
                                 isAudioPlaying = isAudioPlaying,
                                 isAudioBuffering = isAudioBuffering,
+                                summary = {
+                                    summaryViewModel.summary(targetArticle.id)?.let { summary ->
+                                        ArticleSummaryCard(
+                                            summary = summary,
+                                            onSelectLength = { length ->
+                                                summaryViewModel.load(
+                                                    articleID = targetArticle.id,
+                                                    title = targetArticle.title,
+                                                    text = targetFlattened?.plainText().orEmpty(),
+                                                    length = length,
+                                                )
+                                            },
+                                            onClose = { summaryViewModel.close(targetArticle.id) },
+                                        )
+                                    }
+                                },
                             )
                         }
                     }
@@ -219,6 +254,8 @@ fun ArticleView(
                 onDeletePage = onDeletePage,
                 isFullscreen = isFullscreen,
                 onToggleFullscreen = onToggleFullscreen,
+                canSummarize = flattened != null,
+                onToggleSummary = { toggleSummary() },
                 onClose = onBackPressed,
             )
 
