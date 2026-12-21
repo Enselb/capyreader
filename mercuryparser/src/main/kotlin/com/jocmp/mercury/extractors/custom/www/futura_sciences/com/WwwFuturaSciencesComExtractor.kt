@@ -16,7 +16,9 @@ val WwwFuturaSciencesComExtractor =
         leadImageUrl { attr("meta[name=\"og:image\"]", "value") }
 
         content {
-            // ".single-content" is the current layout; the others match older pages.
+            // The current layout puts the opening paragraph in ".single-chapo", before
+            // the body in ".single-content"; the others match older pages.
+            compound(".single-chapo", ".single-content")
             selectors("#article-anchor-article-main-content", ".article-text", ".single-content")
 
             transform("h2") { node, _ ->

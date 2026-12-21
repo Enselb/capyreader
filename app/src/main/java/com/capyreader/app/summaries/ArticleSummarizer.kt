@@ -18,6 +18,7 @@ import kotlin.coroutines.resumeWithException
 class ArticleSummarizer(
     private val client: OkHttpClient = defaultClient(),
     private val language: () -> String = { Locale.getDefault().getDisplayLanguage(Locale.ENGLISH) },
+    private val quota: SummaryQuota? = null,
 ) {
     private data class CacheKey(
         val provider: SummaryProvider,
@@ -66,6 +67,8 @@ class ArticleSummarizer(
         )
 
         val (code, body) = client.newCall(request).await()
+
+        quota?.record(provider, code, body)
 
         return SummaryApi.parse(provider, code, body).also { cache[key] = it }
     }

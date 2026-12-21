@@ -29,7 +29,8 @@ object SettingsBackup {
 
     // Tied to an account rather than to the reader's taste, or secret: the file is plain text
     private val excludedKeys = setOf("account_id", "article_filter") +
-            SummaryProvider.entries.map { it.apiKeyPreference }
+            SummaryProvider.entries.map { it.apiKeyPreference } +
+            SummaryProvider.entries.map { it.usagePreference }
 
     private val json = Json { prettyPrint = true }
 

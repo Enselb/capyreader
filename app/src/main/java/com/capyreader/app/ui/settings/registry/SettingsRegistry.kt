@@ -72,6 +72,7 @@ object SettingsRegistry {
                         Setting.ARTICLE_LIST_PREVIEW,
                         Setting.ARTICLE_LIST_FONT_SIZE,
                         Setting.LINE_SPACING,
+                        Setting.FEED_LIST_SPACING,
                         Setting.IMAGE_SIZE,
                         Setting.SHOW_FEED_NAME,
                         Setting.SHOW_FEED_ICONS,
@@ -117,6 +118,7 @@ object SettingsRegistry {
                         Setting.READER_IMAGES,
                         Setting.STICKY_FULL_CONTENT,
                         Setting.PIN_TOOLBARS,
+                        Setting.HIDE_FLOATING_TOOLBAR,
                         Setting.RENDER_MATH,
                     ),
                 ),
@@ -126,6 +128,7 @@ object SettingsRegistry {
                         Setting.AI_SUMMARY_PROVIDER,
                         Setting.AI_SUMMARY_API_KEY,
                         Setting.AI_SUMMARY_LENGTH,
+                        Setting.AI_SUMMARY_DAILY_LIMIT,
                     ),
                 ),
                 SettingsSection(
@@ -218,6 +221,7 @@ object SettingsRegistry {
             Setting.ARTICLE_LIST_PREVIEW -> null
             Setting.ARTICLE_LIST_FONT_SIZE -> R.string.article_font_scale_label
             Setting.LINE_SPACING -> R.string.settings_article_list_line_spacing
+            Setting.FEED_LIST_SPACING -> R.string.settings_feed_list_spacing
             Setting.IMAGE_SIZE -> R.string.settings_article_list_image_size
             Setting.SHOW_FEED_NAME -> R.string.settings_article_list_feed_name
             Setting.SHOW_FEED_ICONS -> R.string.settings_article_list_feed_icons
@@ -239,10 +243,12 @@ object SettingsRegistry {
             Setting.READER_IMAGES -> R.string.reader_image_visibility_label
             Setting.STICKY_FULL_CONTENT -> R.string.settings_option_full_content_title
             Setting.PIN_TOOLBARS -> R.string.settings_options_reader_pin_top_toolbar
+            Setting.HIDE_FLOATING_TOOLBAR -> R.string.settings_reader_hide_floating_toolbar
             Setting.RENDER_MATH -> R.string.settings_reader_render_math_title
             Setting.AI_SUMMARY_PROVIDER -> R.string.ai_summary_provider
             Setting.AI_SUMMARY_API_KEY -> R.string.ai_summary_api_key
             Setting.AI_SUMMARY_LENGTH -> R.string.ai_summary_length
+            Setting.AI_SUMMARY_DAILY_LIMIT -> R.string.ai_summary_daily_limit
             Setting.IN_APP_BROWSER -> R.string.settings_option_in_app_browser
             Setting.READER_SWIPE_DOWN -> R.string.settings_gestures_reader_swipe_down
             Setting.READER_SWIPE_UP -> R.string.settings_gestures_reader_swipe_up

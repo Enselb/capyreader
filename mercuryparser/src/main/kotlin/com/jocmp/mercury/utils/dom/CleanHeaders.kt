@@ -5,6 +5,9 @@ import com.jocmp.mercury.dsl.Selection
 import com.jocmp.mercury.extractors.generic.content.scoring.getWeight
 import com.jocmp.mercury.utils.text.normalizeSpaces
 
+// Capy Reader B: set on headings that come after article text
+const val AFTER_TEXT_ATTR = "data-mercury-after-text"
+
 fun cleanHeaders(
     article: Selection,
     doc: Doc,
@@ -21,7 +24,9 @@ fun cleanHeaders(
         // document. This probably means that it was part of the title, a
         // subtitle or something else extraneous like a datestamp or byline,
         // all of which should be handled by other metadata handling.
-        val hasPriorP =
+        // Capy Reader B: or that follow article text in a layout split into blocks,
+        // where each heading sits alone in its block; see expandFragmentedContent
+        val hasPriorP = header.hasAttr(AFTER_TEXT_ATTR) ||
             generateSequence(header.previousElementSibling()) { it.previousElementSibling() }
                 .any { it.tagName() == "p" }
         if (!hasPriorP) {

@@ -3,6 +3,7 @@ package com.capyreader.app.preferences
 import android.content.Context
 import androidx.preference.PreferenceManager
 import com.capyreader.app.common.FeedGroup
+import com.capyreader.app.common.FeedListSpacing
 import com.capyreader.app.common.ImagePreview
 import com.capyreader.app.common.InlineImageSize
 import com.capyreader.app.common.LineSpacing
@@ -96,6 +97,10 @@ class AppPreferences(context: Context) {
     val badgeStyle: Preference<BadgeStyle>
         get() = preferenceStore.getEnum("badge_style", BadgeStyle.default)
 
+    // Capy Reader B: row height of the feed list, in dp; see FeedListSpacing
+    val feedListRowHeight: Preference<Int>
+        get() = preferenceStore.getInt("feed_list_row_height", FeedListSpacing.DEFAULT)
+
     fun clearAll() {
         preferenceStore.clearAll()
     }
@@ -103,6 +108,10 @@ class AppPreferences(context: Context) {
     class ReaderOptions(private val preferenceStore: PreferenceStore) {
         val pinToolbars: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_pin_top_bar", false)
+
+        // Capy Reader B: the top bar holds the floating bar's actions, so it can go
+        val hideFloatingToolbar: Preference<Boolean>
+            get() = preferenceStore.getBoolean("article_hide_floating_toolbar", false)
 
         val fontSize: Preference<Int>
             get() = preferenceStore.getInt("article_font_size", FontSize.DEFAULT)
@@ -169,6 +178,16 @@ class AppPreferences(context: Context) {
 
         fun apiKey(provider: SummaryProvider): Preference<String> {
             return preferenceStore.getString(provider.apiKeyPreference)
+        }
+
+        // 0 means no limit; see SummaryQuota
+        fun dailyLimit(provider: SummaryProvider): Preference<Int> {
+            return preferenceStore.getInt(provider.dailyLimitPreference, provider.defaultDailyLimit)
+        }
+
+        // "yyyy-MM-dd:count" of the summaries asked today; see SummaryQuota
+        fun usage(provider: SummaryProvider): Preference<String> {
+            return preferenceStore.getString(provider.usagePreference)
         }
     }
 

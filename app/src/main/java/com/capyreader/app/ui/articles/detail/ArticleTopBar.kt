@@ -20,7 +20,21 @@ import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.FiberManualRecord
 import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Text
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import com.capyreader.app.common.shareArticle
+import com.capyreader.app.ui.articles.FullContentLoadingIcon
+import com.jocmp.capy.Article
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -66,8 +80,17 @@ fun ArticleTopBar(
     onToggleFullscreen: () -> Unit = {},
     canSummarize: Boolean = false,
     onToggleSummary: () -> Unit = {},
+    summaryRemaining: Int? = null,
+    article: Article? = null,
+    showReadToggle: Boolean = false,
+    onToggleRead: () -> Unit = {},
+    onToggleStar: () -> Unit = {},
+    onToggleExtractContent: () -> Unit = {},
+    readingProgress: () -> Float = { 0f },
     onClose: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val progressColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.surface
     val labelsActions = LocalLabelsActions.current
     val (isStyleSheetOpen, setStyleSheetOpen) = rememberSaveable { mutableStateOf(false) }
@@ -163,6 +186,58 @@ fun ArticleTopBar(
                                 }
                             }
                         }
+                        if (article != null) {
+                            if (showReadToggle) {
+                                ToolbarTooltip(
+                                    message = stringResource(R.string.article_view_mark_as_read)
+                                ) {
+                                    IconButton(onClick = onToggleRead) {
+                                        Icon(
+                                            if (article.read) Icons.Outlined.FiberManualRecord else Icons.Rounded.FiberManualRecord,
+                                            contentDescription = stringResource(R.string.article_view_mark_as_read),
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            ToolbarTooltip(
+                                message = stringResource(R.string.article_view_star)
+                            ) {
+                                IconButton(onClick = onToggleStar) {
+                                    Icon(
+                                        if (article.starred) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                                        contentDescription = stringResource(R.string.article_view_star),
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                            ToolbarTooltip(
+                                message = stringResource(R.string.extract_full_content)
+                            ) {
+                                IconButton(onClick = onToggleExtractContent) {
+                                    if (article.fullContent == Article.FullContentState.LOADING) {
+                                        FullContentLoadingIcon()
+                                    } else {
+                                        Icon(
+                                            painterResource(id = topBarExtractIcon(article.fullContent)),
+                                            contentDescription = stringResource(R.string.extract_full_content),
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            ToolbarTooltip(
+                                message = stringResource(R.string.article_share)
+                            ) {
+                                IconButton(onClick = { context.shareArticle(article = article) }) {
+                                    Icon(
+                                        Icons.Rounded.Share,
+                                        contentDescription = stringResource(R.string.article_share),
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                        }
                         ToolbarTooltip(
                             message = stringResource(R.string.ai_summary_title)
                         ) {
@@ -170,11 +245,7 @@ fun ArticleTopBar(
                                 onClick = onToggleSummary,
                                 enabled = canSummarize,
                             ) {
-                                Icon(
-                                    Icons.Outlined.AutoAwesome,
-                                    contentDescription = stringResource(R.string.ai_summary_title),
-                                    modifier = Modifier.size(24.dp)
-                                )
+                                SummaryIcon(remaining = summaryRemaining)
                             }
                         }
                         ToolbarTooltip(
@@ -203,6 +274,23 @@ fun ArticleTopBar(
                     thickness = 0.5f.dp,
                 )
             }
+            // Capy Reader B: reading progress, kept visible under the status bar
+            // when the toolbar hides
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(ReadingProgressHeight)
+                    .drawBehind {
+                        val progress = readingProgress().coerceIn(0f, 1f)
+
+                        if (progress > 0f) {
+                            drawRect(
+                                color = progressColor,
+                                size = Size(size.width * progress, size.height),
+                            )
+                        }
+                    }
+            )
         }
     }
 
@@ -227,6 +315,48 @@ fun ArticleTopBar(
             onDismissRequest = { setDeletePageDialogOpen(false) }
         )
     }
+}
+
+private val ReadingProgressHeight = 2.dp
+
+// Capy Reader B: sparkles with the number of summaries left today
+@Composable
+private fun SummaryIcon(remaining: Int?) {
+    val icon = @Composable {
+        Icon(
+            Icons.Outlined.AutoAwesome,
+            contentDescription = stringResource(R.string.ai_summary_title),
+            modifier = Modifier.size(24.dp)
+        )
+    }
+
+    if (remaining == null) {
+        icon()
+        return
+    }
+
+    BadgedBox(
+        badge = {
+            Badge(
+                containerColor = if (remaining > 0) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+            ) {
+                Text(remaining.toString())
+            }
+        }
+    ) {
+        icon()
+    }
+}
+
+@Composable
+private fun topBarExtractIcon(fullContentState: Article.FullContentState) = when (fullContentState) {
+    Article.FullContentState.LOADED -> R.drawable.icon_article_filled
+    Article.FullContentState.ERROR -> R.drawable.icon_article_error
+    else -> R.drawable.icon_article_empty
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

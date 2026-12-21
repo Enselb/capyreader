@@ -19,9 +19,14 @@ import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import com.capyreader.app.preferences.AppPreferences
+import com.capyreader.app.ui.collectChangesWithDefault
+import org.koin.compose.koinInject
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -67,10 +72,13 @@ fun FeedList(
     onFeedAdded: (feedID: String) -> Unit,
     onBeforeFeedAdd: () -> Unit = {},
     onNavigateToSettings: () -> Unit,
+    appPreferences: AppPreferences = koinInject(),
 ) {
     val scrollState = rememberScrollState()
     val buttonState = rememberRefreshButtonState(refreshState)
+    val rowHeight by appPreferences.feedListRowHeight.collectChangesWithDefault()
 
+    CompositionLocalProvider(LocalDrawerItemHeight provides rowHeight.dp) {
     Column(
         Modifier
             .verticalScroll(scrollState)
@@ -272,6 +280,7 @@ fun FeedList(
         }
 
         Spacer(Modifier.height(16.dp))
+    }
     }
 }
 

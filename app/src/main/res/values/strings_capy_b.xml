@@ -41,4 +41,10 @@
     <string name="ai_summary_error_network">Couldn\'t reach %1$s. Check your connection.</string>
     <!-- %2$d is an HTTP status code -->
     <string name="ai_summary_error_unexpected">%1$s returned an error (code %2$d).</string>
+    <string name="settings_reader_hide_floating_toolbar">Hide the floating toolbar</string>
+    <string name="settings_reader_hide_floating_toolbar_subtitle">The top bar already has star, full content and share; mark as read moves there too</string>
+    <string name="settings_feed_list_spacing">Feed list spacing</string>
+    <string name="ai_summary_daily_limit">Summaries per day</string>
+    <string name="ai_summary_daily_limit_label">%1$s summaries per day</string>
+    <string name="ai_summary_daily_limit_notice">Shows how many are left on the sparkles. Your real limit is in the service\'s console; leave empty for no counter.</string>
 </resources>

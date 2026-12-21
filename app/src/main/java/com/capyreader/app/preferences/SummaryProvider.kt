@@ -23,6 +23,20 @@ enum class SummaryProvider(
     val apiKeyPreference: String
         get() = "ai_summary_api_key_${name.lowercase()}"
 
+    val dailyLimitPreference: String
+        get() = "ai_summary_daily_limit_${name.lowercase()}"
+
+    val usagePreference: String
+        get() = "ai_summary_usage_${name.lowercase()}"
+
+    // Gemini lists about 20 free requests a day for its Flash models; the reader can change it.
+    // Mistral and Claude bill each request, so there is no limit unless the reader sets one.
+    val defaultDailyLimit: Int
+        get() = when (this) {
+            GEMINI -> 20
+            MISTRAL, CLAUDE -> 0
+        }
+
     val notice: Int
         get() = when (this) {
             GEMINI -> R.string.ai_summary_notice_gemini

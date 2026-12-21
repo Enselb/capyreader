@@ -18,6 +18,8 @@ import com.capyreader.app.ui.settings.panels.FiltersRow
 import com.capyreader.app.ui.settings.panels.HorizontalPaginationRow
 import com.capyreader.app.ui.settings.panels.ImageOnStartRow
 import com.capyreader.app.ui.settings.panels.ImageSizeRow
+import com.capyreader.app.ui.settings.panels.FeedListSpacingRow
+import com.capyreader.app.ui.settings.panels.HideFloatingToolbarRow
 import com.capyreader.app.ui.settings.panels.LineSpacingRow
 import com.capyreader.app.ui.settings.panels.ImagePreviewRow
 import com.capyreader.app.ui.settings.panels.InAppBrowserRow
@@ -51,6 +53,7 @@ import com.capyreader.app.ui.settings.panels.ShowSummaryRow
 import com.capyreader.app.ui.settings.panels.SortOrderSetting
 import com.capyreader.app.ui.settings.panels.StarredExportRow
 import com.capyreader.app.ui.settings.panels.StickyFullContentRow
+import com.capyreader.app.ui.settings.panels.SummaryDailyLimitRow
 import com.capyreader.app.ui.settings.panels.SummaryApiKeyRow
 import com.capyreader.app.ui.settings.panels.SummaryLengthRow
 import com.capyreader.app.ui.settings.panels.SummaryProviderRow
@@ -79,6 +82,7 @@ fun SettingContent(
         Setting.ARTICLE_LIST_PREVIEW -> ArticleListPreviewRow()
         Setting.ARTICLE_LIST_FONT_SIZE -> ArticleListFontSizeRow()
         Setting.LINE_SPACING -> LineSpacingRow()
+        Setting.FEED_LIST_SPACING -> FeedListSpacingRow()
         Setting.IMAGE_SIZE -> ImageSizeRow()
         Setting.SHOW_FEED_NAME -> ShowFeedNameRow()
         Setting.SHOW_FEED_ICONS -> ShowFeedIconsRow()
@@ -100,10 +104,12 @@ fun SettingContent(
         Setting.READER_IMAGES -> ReaderImagesRow()
         Setting.STICKY_FULL_CONTENT -> StickyFullContentRow()
         Setting.PIN_TOOLBARS -> PinToolbarsRow()
+        Setting.HIDE_FLOATING_TOOLBAR -> HideFloatingToolbarRow()
         Setting.RENDER_MATH -> RenderMathRow()
         Setting.AI_SUMMARY_PROVIDER -> SummaryProviderRow()
         Setting.AI_SUMMARY_API_KEY -> SummaryApiKeyRow()
         Setting.AI_SUMMARY_LENGTH -> SummaryLengthRow()
+        Setting.AI_SUMMARY_DAILY_LIMIT -> SummaryDailyLimitRow()
         Setting.IN_APP_BROWSER -> InAppBrowserRow()
         Setting.READER_SWIPE_DOWN -> ReaderSwipeDownRow()
         Setting.READER_SWIPE_UP -> ReaderSwipeUpRow()

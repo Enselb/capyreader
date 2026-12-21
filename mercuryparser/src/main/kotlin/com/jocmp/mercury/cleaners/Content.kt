@@ -10,6 +10,7 @@ import com.jocmp.mercury.utils.dom.cleanTags
 import com.jocmp.mercury.utils.dom.makeLinksAbsolute
 import com.jocmp.mercury.utils.dom.markToKeep
 import com.jocmp.mercury.utils.dom.removeEmpty
+import com.jocmp.mercury.utils.dom.removeLabelledAds
 import com.jocmp.mercury.utils.dom.rewriteTopLevel
 import com.jocmp.mercury.utils.dom.stripJunkTags
 
@@ -42,6 +43,9 @@ fun extractCleanNode(
     // Drop certain tags like <title>, etc
     // This is -mostly- for cleanliness, not security.
     stripJunkTags(article, doc)
+
+    // Capy Reader B: drop ad cards labelled "Sponsored", "Publicité"...
+    if (defaultCleaner) removeLabelledAds(article, doc)
 
     // H1 tags are typically the article title, which should be extracted
     // by the title extractor instead. If there's less than 3 of them (<3),

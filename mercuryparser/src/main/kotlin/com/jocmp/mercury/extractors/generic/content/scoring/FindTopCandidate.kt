@@ -28,5 +28,5 @@ fun findTopCandidate(doc: Doc): Selection {
     // or whatever the first element is
     val resolved = candidate ?: return doc("body").takeIf { it.length > 0 } ?: doc("*").first()
 
-    return mergeSiblings(resolved, topScore, doc)
+    return mergeSiblings(expandFragmentedContent(resolved, doc), topScore, doc)
 }

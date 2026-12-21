@@ -1,5 +1,6 @@
 package com.capyreader.app.ui.articles.detail
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,6 +45,7 @@ import com.capyreader.app.preferences.ArticleVerticalSwipe.NEXT_ARTICLE
 import com.capyreader.app.preferences.ArticleVerticalSwipe.OPEN_ARTICLE_IN_BROWSER
 import com.capyreader.app.preferences.ArticleVerticalSwipe.PREVIOUS_ARTICLE
 import com.capyreader.app.summaries.ArticleSummaryViewModel
+import com.capyreader.app.summaries.SummaryQuota
 import com.capyreader.app.summaries.plainText
 import com.capyreader.app.ui.LocalLinkOpener
 import com.capyreader.app.ui.articles.LocalFullContent
@@ -57,6 +59,7 @@ import com.jocmp.mallet.LinearArticle
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import java.time.LocalDate
 
 @Composable
 fun ArticleView(
@@ -143,6 +146,9 @@ fun ArticleView(
     }
 
     val pinToolbars by appPreferences.readerOptions.pinToolbars.collectChangesWithDefault()
+    val hideFloatingToolbar by appPreferences.readerOptions.hideFloatingToolbar.collectChangesWithDefault()
+    val summaryRemaining = rememberSummaryRemaining(appPreferences)
+    val readingScrollState = articleScrollStates.scrollState(article.id)
     val scrollState = rememberArticleScrollState()
     val showToolBar = pinToolbars || !scrollState.isScrollingDown
 
@@ -256,11 +262,18 @@ fun ArticleView(
                 onToggleFullscreen = onToggleFullscreen,
                 canSummarize = flattened != null,
                 onToggleSummary = { toggleSummary() },
+                summaryRemaining = summaryRemaining,
+                article = article,
+                showReadToggle = hideFloatingToolbar,
+                onToggleRead = onToggleRead,
+                onToggleStar = onToggleStar,
+                onToggleExtractContent = onToggleFullContent,
+                readingProgress = { readingShare(readingScrollState) },
                 onClose = onBackPressed,
             )
 
             ArticleBottomBar(
-                show = showToolBar,
+                show = showToolBar && !hideFloatingToolbar,
                 article = article,
                 hasNextArticle = hasNext,
                 onToggleExtractContent = onToggleFullContent,
@@ -365,6 +378,32 @@ private data class SwipePreferences(
     val topSwipe: ArticleVerticalSwipe,
     val bottomSwipe: ArticleVerticalSwipe,
 )
+
+// Capy Reader B: share of the article read, from 0 to 1
+private fun readingShare(scrollState: ScrollState): Float {
+    val max = scrollState.maxValue
+
+    if (max <= 0 || max == Int.MAX_VALUE) {
+        return 0f
+    }
+
+    return scrollState.value.toFloat() / max
+}
+
+// Capy Reader B: summaries left today with the chosen service, or null without a daily limit
+@Composable
+private fun rememberSummaryRemaining(appPreferences: AppPreferences): Int? {
+    val options = appPreferences.summaryOptions
+    val provider by options.provider.collectChangesWithDefault()
+    val limit by remember(provider) { options.dailyLimit(provider) }.collectChangesWithDefault()
+    val usage by remember(provider) { options.usage(provider) }.collectChangesWithDefault()
+
+    return SummaryQuota.remaining(
+        limit = limit,
+        usage = usage,
+        today = LocalDate.now(SummaryQuota.RESET_ZONE),
+    )
+}
 
 @Composable
 private fun rememberContentPadding(pinToolbars: Boolean): PaddingValues {

@@ -97,6 +97,13 @@ fun cleanTags(
             return@each
         }
 
+        // Capy Reader B: a block holding nothing but a heading of the article text,
+        // in a layout split into blocks; see expandFragmentedContent
+        val headings = sel.find("[$AFTER_TEXT_ATTR]")
+        if (headings.length > 0 && normalizeSpaces(sel.text()) == normalizeSpaces(headings.text())) {
+            return@each
+        }
+
         var weight = getScore(sel)
         if (weight == null) {
             weight = getOrInitScore(sel, doc)

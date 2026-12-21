@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +29,9 @@ import androidx.compose.ui.unit.dp
 import com.capyreader.app.preferences.AppTheme
 import com.capyreader.app.ui.theme.CapyTheme
 import com.capyreader.app.ui.theme.LocalAppTheme
+
+// Capy Reader B: row height of the feed list, set in the article list settings
+val LocalDrawerItemHeight = compositionLocalOf { 56.dp }
 
 @Composable
 fun DrawerItem(
@@ -45,7 +49,7 @@ fun DrawerItem(
 
     Surface(
         modifier = modifier
-            .heightIn(min = 56.dp)
+            .heightIn(min = LocalDrawerItemHeight.current)
             .fillMaxWidth()
             .clip(shape)
             .combinedClickable(

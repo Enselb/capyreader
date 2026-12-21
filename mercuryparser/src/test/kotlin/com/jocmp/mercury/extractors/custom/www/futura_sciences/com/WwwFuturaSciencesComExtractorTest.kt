@@ -17,6 +17,12 @@ class WwwFuturaSciencesComExtractorTest {
     }
 
     @Test
+    fun `keeps the opening paragraph`() {
+        assertTrue(content.contains("Le jour le plus court de l'année"))
+        assertTrue(content.indexOf("Le jour le plus court") < content.indexOf("le jour croit du saut"))
+    }
+
+    @Test
     fun `cleans insets that tease another article`() {
         assertFalse(content.contains("Ces vieux dictons météo"))
         assertFalse(content.contains("Lire la suite"))
@@ -33,6 +39,9 @@ class WwwFuturaSciencesComExtractorTest {
         private val html =
             """
             <html><head><title>Sainte-Luce</title></head><body>
+            <section class="container grid"><div class="col-sm-12 col-xl-10">
+            <div class="single-chapo h4"><p>Le jour le plus court de l'année tombe ce lundi, et un vieux dicton prétend que les jours rallongent dès la Sainte-Luce.</p></div>
+            </div></section>
             <section class="container grid"><div class="col-sm-12 col-lg-8">
             <div class="section single-content">
               <div class="smalk-ads"></div>

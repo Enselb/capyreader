@@ -3,6 +3,7 @@ package com.capyreader.app.ui.articles
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.summaries.ArticleSummarizer
 import com.capyreader.app.summaries.ArticleSummaryViewModel
+import com.capyreader.app.summaries.SummaryQuota
 import com.capyreader.app.ui.addintent.AddLinkViewModel
 import com.capyreader.app.ui.articles.audio.AudioPlayerController
 import com.capyreader.app.ui.articles.feeds.edit.EditFeedViewModel
@@ -13,7 +14,12 @@ import org.koin.dsl.module
 
 internal val articlesModule = module {
     single { ArticleSessionCutoff() }
-    single { ArticleSummarizer() }
+    single {
+        val options = get<AppPreferences>().summaryOptions
+
+        SummaryQuota(dailyLimit = options::dailyLimit, usage = options::usage)
+    }
+    single { ArticleSummarizer(quota = get()) }
     viewModel {
         ArticleSummaryViewModel(
             appPreferences = get(),

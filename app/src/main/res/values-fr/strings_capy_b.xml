@@ -37,4 +37,10 @@
     <string name="ai_summary_error_refused">%1$s a refusé de résumer cet article.</string>
     <string name="ai_summary_error_network">Impossible de joindre %1$s. Vérifiez votre connexion.</string>
     <string name="ai_summary_error_unexpected">%1$s a renvoyé une erreur (code %2$d).</string>
+    <string name="settings_reader_hide_floating_toolbar">Masquer la barre flottante</string>
+    <string name="settings_reader_hide_floating_toolbar_subtitle">La barre du haut a déjà favori, article complet et partage ; « marquer comme lu » y passe aussi</string>
+    <string name="settings_feed_list_spacing">Interligne de la liste des flux</string>
+    <string name="ai_summary_daily_limit">Résumés par jour</string>
+    <string name="ai_summary_daily_limit_label">Résumés %1$s par jour</string>
+    <string name="ai_summary_daily_limit_notice">Le nombre restant s\'affiche sur les étincelles. Votre vraie limite figure dans la console du service ; laissez vide pour ne rien compter.</string>
 </resources>
