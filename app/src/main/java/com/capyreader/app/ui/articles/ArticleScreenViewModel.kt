@@ -18,6 +18,7 @@ import com.capyreader.app.notifications.NotificationHelper
 import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
+import com.capyreader.app.sync.SendArticleStatusWorker
 import com.capyreader.app.ui.articles.feeds.AngleRefreshState
 import com.capyreader.app.ui.components.SearchState
 import com.capyreader.app.ui.widget.WidgetUpdater
@@ -447,6 +448,8 @@ class ArticleScreenViewModel(
                 )
             }
 
+            sendStatusBacklog()
+
             if (clearsList) {
                 startListSession(latestFilter)
             }
@@ -659,6 +662,8 @@ class ArticleScreenViewModel(
 
             account.markAllRead(articleIDs)
 
+            sendStatusBacklog()
+
             launchIO {
                 notificationHelper.dismissNotifications(articleIDs)
             }
@@ -705,6 +710,12 @@ class ArticleScreenViewModel(
     private fun selectSidebarItem(item: SidebarItem) {
         val filter = item.toFilter(currentStatus)
         updateFilter(filter)
+    }
+
+    private suspend fun sendStatusBacklog() {
+        if (account.pendingStatusCount() > STATUS_BACKLOG_LIMIT) {
+            SendArticleStatusWorker.enqueue(application)
+        }
     }
 
     private fun addStar(articleID: String) {
@@ -885,6 +896,8 @@ class ArticleScreenViewModel(
 
     companion object {
         val SYNC_FLUSH_INTERVAL = 2.minutes
+
+        const val STATUS_BACKLOG_LIMIT = 100
     }
 }
 
