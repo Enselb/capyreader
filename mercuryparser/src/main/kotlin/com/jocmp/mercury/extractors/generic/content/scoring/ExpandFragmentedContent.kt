@@ -17,8 +17,15 @@ import kotlin.math.max
 //
 // Scores only reach a paragraph's parent and grandparent, so the top candidate
 // is one of the blocks and mergeSiblings can't see the others, which are its
-// cousins. Climb from the top candidate to the ancestor that holds them all when
-// it adds a good share of article text.
+// cousins. Climb from the top candidate to the ancestor that holds the blocks:
+//
+// - through wrappers that hold nothing but the current node,
+// - into a parent whose other children look like the current node (same tag,
+//   a class in common) and add a good share of article text, and that holds
+//   little besides those blocks.
+//
+// A parent that adds anything else, such as a lead-in, share buttons, a
+// newsletter box or a pop-up, stops the climb: the article isn't split there.
 internal fun expandFragmentedContent(
     candidate: Selection,
     doc: Doc,
@@ -32,23 +39,27 @@ internal fun expandFragmentedContent(
     }
 
     var current = start
-    var climbed = 0
+    var wrappers = 0
 
-    while (climbed < MAX_CLIMB) {
+    while (wrappers <= MAX_WRAPPERS) {
         val parent = current.parent() ?: break
 
         if (parent.tagName() in TOP_LEVEL_TAGS || holdsSeveralArticles(parent)) {
             break
         }
 
-        climbed++
+        val parentText = normalizedLength(parent.text())
 
-        val length = articleTextLength(parent)
+        when {
+            holdsBlocksLike(parent, current, bestLength) -> {
+                best = parent
+                bestLength = articleTextLength(parent)
+                wrappers = 0
+            }
 
-        if (length >= bestLength + max(MIN_GAIN.toDouble(), bestLength * MIN_GAIN_SHARE)) {
-            best = parent
-            bestLength = length
-            climbed = 0
+            parentText - normalizedLength(current.text()) <= MAX_WRAPPER_TEXT -> wrappers++
+
+            else -> break
         }
 
         current = parent
@@ -61,6 +72,44 @@ internal fun expandFragmentedContent(
     markHeadingsAfterText(best)
 
     return doc.wrap(best)
+}
+
+// The parent's children that look like the current node carry enough more
+// article text, and nearly all of the parent's text.
+private fun holdsBlocksLike(
+    parent: Element,
+    current: Element,
+    bestLength: Int,
+): Boolean {
+    val blocks = parent.children().filter { it === current || looksLike(it, current) }
+    val blockArticleText = blocks.sumOf { articleTextLength(it) }
+    val gain = blockArticleText - articleTextLength(current)
+
+    if (gain < max(MIN_GAIN.toDouble(), bestLength * MIN_GAIN_SHARE)) {
+        return false
+    }
+
+    val blockText = blocks.sumOf { normalizedLength(it.text()) }
+
+    return blockText >= normalizedLength(parent.text()) * MIN_BLOCK_SHARE
+}
+
+private fun looksLike(
+    element: Element,
+    other: Element,
+): Boolean {
+    if (element.tagName() != other.tagName()) {
+        return false
+    }
+
+    val classes = element.classNames()
+    val otherClasses = other.classNames()
+
+    if (classes.isEmpty() || otherClasses.isEmpty()) {
+        return classes.isEmpty() && otherClasses.isEmpty()
+    }
+
+    return classes.any { it in otherClasses }
 }
 
 // Each heading of the blocks sits alone in its block, so cleanHeaders would take it
@@ -105,8 +154,14 @@ private val HEADING_TAGS = setOf("h2", "h3", "h4", "h5", "h6")
 
 private val TOP_LEVEL_TAGS = setOf("body", "html")
 
-// Wrappers to climb through without finding more text before giving up
-private const val MAX_CLIMB = 4
+// Wrappers to climb through without finding blocks before giving up
+private const val MAX_WRAPPERS = 4
+
+// Text a wrapper may hold besides the current node, such as a caption
+private const val MAX_WRAPPER_TEXT = 40
+
+// Share of the parent's text the blocks must hold
+private const val MIN_BLOCK_SHARE = 0.7
 
 private const val MIN_GAIN = 200
 

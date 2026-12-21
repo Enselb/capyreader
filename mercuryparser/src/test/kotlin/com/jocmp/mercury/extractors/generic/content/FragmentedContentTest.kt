@@ -54,6 +54,18 @@ class FragmentedContentTest {
         assertFalse(content.contains("La seconde histoire parle"))
     }
 
+    @Test
+    fun `does not climb into what surrounds an article in one block`() {
+        val content = parse(oneBlockArticle)
+
+        assertTrue(content.contains("Le gouvernement donne un coup de pouce"), "first paragraph")
+        assertTrue(content.contains("Selon Matignon, cet arrêté"), "last paragraph")
+        assertFalse(content.contains("Activez les notifications"), "pop-up")
+        assertFalse(content.contains("Temps de lecture"), "reading time")
+        assertFalse(content.contains("Pour sauvegarder cet article"), "share buttons")
+        assertFalse(content.contains("Un adolescent de 15 ans"), "video teasers")
+    }
+
     private fun parse(html: String): String {
         val url = "https://www.example.com/actualite-645451-pirate.html"
 
@@ -118,6 +130,46 @@ class FragmentedContentTest {
             <a href="/actualite-1.html">Une autre actualité</a></section>
             </div></main>
             <footer><p class="nl">Recevez un résumé quotidien de l'actu technologique.</p></footer>
+            </body></html>
+            """.trimIndent()
+
+        // Shape of a franceinfo article, December 2026: the body is one block,
+        // among lead-ins, buttons and boxes, in a page full of other sections
+        private val oneBlockArticle =
+            """
+            <html><head><title>Les soldes d'hiver seront prolongés d'une semaine</title></head><body>
+            <header class="header"><a href="/">franceinfo</a></header>
+            <main id="base-page__main-content">
+            <div class="dialog web-push-install__popin">
+            <p class="dialog__title">Activez les notifications franceinfo et ne manquez rien de l’actualité</p>
+            <p>Vous pouvez changer d’avis à tout moment dans les réglages de votre navigateur.</p>
+            </div>
+            <article id="js--content" class="page-content content content--article">
+            <section class="fi-layout-section">
+            <div class="fi-article-bloc"><h1 class="c-title">Les soldes d'hiver seront prolongés d'une semaine</h1>
+            <p class="c-chapo">Le gouvernement prendra avant Noël un arrêté pour que la période des promotions d'hiver dure cinq semaines au lieu de quatre.</p></div>
+            <section class="social-zone c-top-actions"><a href="#">lire dans l'app</a>
+            <p class="c-save">Pour sauvegarder cet article, connectez-vous ou créez un compte franceinfo</p></section>
+            <div class="fi-article-bloc"><span>Temps de lecture : 1min</span>
+            <figure><img src="https://pic.example.com/soldes.jpg" width="1200" height="675"><figcaption>Les soldes d'été à Lyon.</figcaption></figure></div>
+            <div class="c-body">
+            <p>Le gouvernement donne un coup de pouce aux commerçants. Le Premier ministre a annoncé, lundi 21 décembre, que le ministre du Commerce allait signer avant Noël un arrêté pour prolonger d'une semaine les soldes d'hiver, prévus dès le 6 janvier. Au lieu de durer quatre semaines, cette période de promotion durera donc cinq semaines.</p>
+            <p>Selon Matignon, cet arrêté viendra compléter deux circulaires prises ces dernières semaines pour favoriser les ouvertures dominicales et renforcer l'accompagnement des commerçants touchés par les troubles urbains d'octobre et de novembre.</p>
+            </div>
+            <div class="signature c-bottom-signature">Article rédigé par franceinfo</div>
+            </section>
+            <section class="fi-layout-section">
+            <p class="card__title"><a href="/a.html">Après les manifestations, la course contre la montre des commerçants pour faire revenir les clients</a></p>
+            <p class="card__title"><a href="/b.html">Noël : quel est le budget moyen des Français cette année ?</a></p>
+            </section>
+            <section class="fi-layout-section shuffle-videos">
+            <p class="card-shuffle__title">Un adolescent de 15 ans meurt après trois passages aux urgences, et sa famille demande des comptes</p>
+            <p class="card-shuffle__title">Jouets spectaculaires : trop beaux pour être vrais, ces cadeaux vendus en ligne déçoivent</p>
+            <p class="card-shuffle__title">Un Noël très anglais chez les descendants de Charles Dickens, entre traditions et souvenirs</p>
+            </section>
+            </article>
+            </main>
+            <footer class="footer"><p>Tous les soirs, recevez l’essentiel de l’actualité dans votre boîte mail.</p></footer>
             </body></html>
             """.trimIndent()
 
