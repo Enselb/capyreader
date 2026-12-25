@@ -18,6 +18,10 @@ enum class SummaryProvider(
     CLAUDE(
         displayName = "Claude",
         keyUrl = "https://platform.claude.com/settings/keys",
+    ),
+    ONE_MIN(
+        displayName = "1min.AI",
+        keyUrl = "https://app.1min.ai/api",
     );
 
     val apiKeyPreference: String
@@ -30,11 +34,11 @@ enum class SummaryProvider(
         get() = "ai_summary_usage_${name.lowercase()}"
 
     // Gemini lists about 20 free requests a day for its Flash models; the reader can change it.
-    // Mistral and Claude bill each request, so there is no limit unless the reader sets one.
+    // The others bill each request or take credits, so there is no limit unless the reader sets one.
     val defaultDailyLimit: Int
         get() = when (this) {
             GEMINI -> 20
-            MISTRAL, CLAUDE -> 0
+            MISTRAL, CLAUDE, ONE_MIN -> 0
         }
 
     val notice: Int
@@ -42,6 +46,7 @@ enum class SummaryProvider(
             GEMINI -> R.string.ai_summary_notice_gemini
             MISTRAL -> R.string.ai_summary_notice_mistral
             CLAUDE -> R.string.ai_summary_notice_claude
+            ONE_MIN -> R.string.ai_summary_notice_one_min
         }
 
     companion object {

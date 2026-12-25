@@ -15,6 +15,7 @@ class SummaryApiTest {
         val gemini = request(SummaryProvider.GEMINI)
         val mistral = request(SummaryProvider.MISTRAL)
         val claude = request(SummaryProvider.CLAUDE)
+        val oneMin = request(SummaryProvider.ONE_MIN)
 
         assertEquals("generativelanguage.googleapis.com", gemini.url.host)
         assertEquals("Bearer test-key", gemini.header("Authorization"))
@@ -23,6 +24,18 @@ class SummaryApiTest {
         assertEquals("api.anthropic.com", claude.url.host)
         assertEquals("test-key", claude.header("x-api-key"))
         assertNull(claude.header("Authorization"))
+        assertEquals("https://api.1min.ai/openai/v1/chat/completions", oneMin.url.toString())
+        assertEquals("Bearer test-key", oneMin.header("Authorization"))
+    }
+
+    @Test
+    fun `keeps 1min requests under its size limit`() {
+        val body = SummaryApi.body(SummaryProvider.ONE_MIN, system = "rules", article = "a".repeat(120_000))
+        val length = body.getValue("messages").jsonArray.sumOf {
+            it.jsonObject.getValue("content").jsonPrimitive.content.length
+        }
+
+        assertEquals("rules".length + SummaryApi.ONE_MIN_MAX_ARTICLE_LENGTH, length)
     }
 
     @Test
@@ -45,6 +58,7 @@ class SummaryApiTest {
 
         assertEquals("Un résumé.", SummaryApi.parse(SummaryProvider.GEMINI, 200, body))
         assertEquals("Un résumé.", SummaryApi.parse(SummaryProvider.MISTRAL, 200, body))
+        assertEquals("Un résumé.", SummaryApi.parse(SummaryProvider.ONE_MIN, 200, body))
     }
 
     @Test
@@ -65,6 +79,13 @@ class SummaryApiTest {
     fun `reports refusals`() {
         assertThrows(SummaryError.Refused::class.java) {
             SummaryApi.parse(SummaryProvider.CLAUDE, 200, """{"stop_reason":"refusal","content":[]}""")
+        }
+        assertThrows(SummaryError.Refused::class.java) {
+            SummaryApi.parse(
+                SummaryProvider.ONE_MIN,
+                200,
+                """{"choices":[{"finish_reason":"stop","message":{"content":null,"refusal":"I can't help."}}]}""",
+            )
         }
     }
 
@@ -89,6 +110,13 @@ class SummaryApiTest {
         }
         assertThrows(SummaryError.PaymentRequired::class.java) {
             SummaryApi.parse(SummaryProvider.MISTRAL, 402, "")
+        }
+        assertThrows(SummaryError.PaymentRequired::class.java) {
+            SummaryApi.parse(
+                SummaryProvider.ONE_MIN,
+                429,
+                """{"error":{"message":"Not enough credits","type":"insufficient_quota","param":null,"code":"insufficient_quota"}}""",
+            )
         }
         assertThrows(SummaryError.PaymentRequired::class.java) {
             SummaryApi.parse(

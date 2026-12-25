@@ -19,20 +19,28 @@ import okhttp3.RequestBody.Companion.toRequestBody
 /**
  * Builds the request and reads the response of each service.
  *
- * Gemini and Mistral share the chat completions format; Claude uses its Messages API.
+ * Gemini, Mistral and 1min.AI share the chat completions format; Claude uses its Messages API.
  */
 object SummaryApi {
     private const val GEMINI_URL =
         "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
     private const val MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
     private const val CLAUDE_URL = "https://api.anthropic.com/v1/messages"
+    private const val ONE_MIN_URL = "https://api.1min.ai/openai/v1/chat/completions"
 
     private const val GEMINI_MODEL = "gemini-helium"
     private const val MISTRAL_MODEL = "mistral-small-latest"
     private const val CLAUDE_MODEL = "claude-haiku-5-5"
+    private const val ONE_MIN_MODEL = "gpt-6.1-terra"
 
     private const val CLAUDE_VERSION = "2026-10-21"
     private const val CLAUDE_MAX_TOKENS = 16_000
+
+    // 1min.AI sets aside credits for the whole allowance, then gives back what wasn't used
+    private const val ONE_MIN_MAX_TOKENS = 8_000
+
+    // 1min.AI rejects requests over 100,000 characters, instructions included
+    const val ONE_MIN_MAX_ARTICLE_LENGTH = 95_000
 
     private val jsonMediaType = "application/json".toMediaType()
 
@@ -57,6 +65,10 @@ object SummaryApi {
                 .url(CLAUDE_URL)
                 .header("x-api-key", apiKey)
                 .header("anthropic-version", CLAUDE_VERSION)
+
+            SummaryProvider.ONE_MIN -> builder
+                .url(ONE_MIN_URL)
+                .header("Authorization", "Bearer $apiKey")
         }
 
         return builder
@@ -80,6 +92,14 @@ object SummaryApi {
                     }
                 }
             }
+
+            SummaryProvider.ONE_MIN -> chatCompletion(
+                model = ONE_MIN_MODEL,
+                system = system,
+                article = article.take(ONE_MIN_MAX_ARTICLE_LENGTH),
+                effort = "low",
+                maxTokens = ONE_MIN_MAX_TOKENS,
+            )
         }
     }
 
@@ -97,7 +117,8 @@ object SummaryApi {
 
         val text = when (provider) {
             SummaryProvider.GEMINI,
-            SummaryProvider.MISTRAL -> parseChatCompletion(root)
+            SummaryProvider.MISTRAL,
+            SummaryProvider.ONE_MIN -> parseChatCompletion(root)
 
             SummaryProvider.CLAUDE -> parseClaude(root)
         }
@@ -110,10 +131,14 @@ object SummaryApi {
         system: String,
         article: String,
         effort: String?,
+        maxTokens: Int? = null,
     ) = buildJsonObject {
         put("model", model)
         if (effort != null) {
             put("reasoning_effort", effort)
+        }
+        if (maxTokens != null) {
+            put("max_completion_tokens", maxTokens)
         }
         putJsonArray("messages") {
             addJsonObject {
@@ -135,6 +160,10 @@ object SummaryApi {
         }
 
         val message = choice?.get("message") as? JsonObject
+
+        if (!message?.string("refusal").isNullOrBlank()) {
+            throw SummaryError.Refused()
+        }
 
         return textOf(message?.get("content"))
     }
@@ -164,6 +193,8 @@ object SummaryApi {
         return when {
             code == 401 || code == 403 -> SummaryError.InvalidKey()
             code == 402 -> SummaryError.PaymentRequired()
+            // 1min.AI reports a lack of credits as a 429
+            code == 429 && body.contains("insufficient_quota") -> SummaryError.PaymentRequired()
             code == 429 -> SummaryError.RateLimited()
             // Claude reports an empty balance, and Gemini a wrong key, as a plain 400
             code == 400 && body.contains("credit balance", ignoreCase = true) -> SummaryError.PaymentRequired()

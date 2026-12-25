@@ -22,6 +22,7 @@
     <string name="ai_summary_notice_gemini">Offre gratuite avec des limites. Google peut alors utiliser le texte des articles résumés pour améliorer ses produits.</string>
     <string name="ai_summary_notice_mistral">Payant : le mode gratuit ne couvre pas l\'API. Il faut des crédits ou un abonnement Pro ou Team.</string>
     <string name="ai_summary_notice_claude">Payant à l\'usage, sur les crédits de votre compte Claude Console.</string>
+    <string name="ai_summary_notice_one_min">Utilise les crédits de votre forfait 1min.AI. Le texte des articles résumés passe par 1min.AI, qui le conserve, et par OpenAI.</string>
     <string name="ai_summary_length">Longueur du résumé</string>
     <string name="ai_summary_length_short">Court</string>
     <string name="ai_summary_length_medium">Moyen</string>

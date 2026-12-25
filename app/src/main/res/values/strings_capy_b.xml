@@ -25,6 +25,7 @@
     <string name="ai_summary_notice_gemini">Has a free tier with limits. On it, Google may use the text of the articles you summarize to improve its products.</string>
     <string name="ai_summary_notice_mistral">Paid: the free mode doesn\'t cover the API. Needs credits, or a Pro or Team plan.</string>
     <string name="ai_summary_notice_claude">Paid by use, from the credits of your Claude Console account.</string>
+    <string name="ai_summary_notice_one_min">Uses the credits of your 1min.AI plan. The text of the articles you summarize goes through 1min.AI, which keeps it, and OpenAI.</string>
     <string name="ai_summary_length">Summary length</string>
     <string name="ai_summary_length_short">Short</string>
     <string name="ai_summary_length_medium">Medium</string>
